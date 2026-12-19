@@ -1,0 +1,261 @@
+/**
+ * =========================================================================
+ * SAKUDAY — BACKEND GOOGLE APPS SCRIPT (code.gs)
+ * Database: Google Sheets (Zona Waktu: Asia/Jakarta)
+ * Terintegrasi dengan SIFA AI Finance Assistant
+ * =========================================================================
+ */
+
+const SPREADSHEET_ID = "https://script.google.com/macros/s/AKfycbyuQ2z1FlCma0RG9zVEHuEM0Vsbk23Ro6tXu8YJsRQ2xPSHGYtpB_PkeIt5TzDkOMAI/exec";
+const TIMEZONE = "Asia/Jakarta";
+
+const SHEET_SCHEMAS = {
+  Transactions: ["id", "type", "amount", "category", "note", "date", "source", "timestamp"],
+  Savings: ["id", "name", "target", "current", "deadline", "timestamp"],
+  Schedules: ["id", "title", "category", "date", "startTime", "endTime", "repeat", "timestamp"],
+  Tasks: ["id", "title", "priority", "deadline", "status", "completed", "timestamp"],
+  TimerSessions: ["id", "activity", "minutes", "date", "timestamp"],
+  Goals: ["id", "title", "category", "currentValue", "targetValue", "unit", "deadline", "timestamp"],
+  Reminders: ["id", "title", "time", "repeat", "active", "timestamp"],
+  Settings: ["key", "value", "timestamp"]
+};
+
+function getSpreadsheet() {
+  if (SPREADSHEET_ID && SPREADSHEET_ID !== "TEMPEL_SPREADSHEET_ID_DI_SINI") {
+    return SpreadsheetApp.openById(SPREADSHEET_ID);
+  }
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function nowWIB() {
+  return Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX");
+}
+
+function todayISO() {
+  return Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd");
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * 1. setupDatabase()
+ */
+function setupDatabase() {
+  const ss = getSpreadsheet();
+  Object.keys(SHEET_SCHEMAS).forEach(function (sheetName) {
+    let sheet = ss.getSheetByName(sheetName);
+    if (!sheet) sheet = ss.insertSheet(sheetName);
+    const headers = SHEET_SCHEMAS[sheetName];
+    if (sheet.getLastRow() === 0) {
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+    }
+  });
+  return "Database SAKUDAY & SIFA berhasil disiapkan!";
+}
+
+/**
+ * 2. doGet(e) — Khusus Read Data & Rekap
+ */
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "ping";
+    const ss = getSpreadsheet();
+    let result = { status: "success" };
+
+    if (action === "ping") {
+      result.message = "SAKUDAY + SIFA API Online";
+    } else if (action === "getAll") {
+      result.data = {
+        transactions: readSheetAsObjects(ss, "Transactions"),
+        savings: readSheetAsObjects(ss, "Savings"),
+        schedules: readSheetAsObjects(ss, "Schedules"),
+        tasks: readSheetAsObjects(ss, "Tasks").map(t => ({ ...t, completed: String(t.completed) === "true" || t.status === "DONE" })),
+        timerSessions: readSheetAsObjects(ss, "TimerSessions"),
+        goals: readSheetAsObjects(ss, "Goals"),
+        reminders: readSheetAsObjects(ss, "Reminders").map(r => ({ ...r, active: String(r.active) === "true" })),
+        settings: readSettings(ss)
+      };
+    } else if (action === "getRecap") {
+      const period = (e.parameter && e.parameter.period) ? e.parameter.period : "monthly";
+      result.data = buildRecap(ss, period);
+    } else {
+      result = { status: "error", message: "Action GET tidak dikenali: " + action };
+    }
+    return jsonResponse(result);
+  } catch (err) {
+    return jsonResponse({ status: "error", message: err.toString() });
+  }
+}
+
+/**
+ * 3. doPost(e) — Khusus Create, Batch Create, Update, Delete
+ */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    const body = JSON.parse(e.postData.contents || "{}");
+    const action = body.action || "";
+    const payload = body.payload || {};
+    const ss = getSpreadsheet();
+
+    switch (action) {
+      case "addTransaction":
+        appendRowBySchema(ss, "Transactions", validateTx(payload));
+        break;
+      case "addTransactionsBatch":
+        if (Array.isArray(payload)) {
+          payload.forEach(item => appendRowBySchema(ss, "Transactions", validateTx(item)));
+        }
+        break;
+      case "updateTransaction":
+        updateRowById(ss, "Transactions", validateTx(payload));
+        break;
+      case "addSaving":
+        appendRowBySchema(ss, "Savings", payload);
+        break;
+      case "updateSaving":
+        updateRowById(ss, "Savings", payload);
+        break;
+      case "addSchedule":
+        appendRowBySchema(ss, "Schedules", payload);
+        break;
+      case "updateSchedule":
+        updateRowById(ss, "Schedules", payload);
+        break;
+      case "addTask":
+        appendRowBySchema(ss, "Tasks", payload);
+        break;
+      case "updateTask":
+        updateRowById(ss, "Tasks", payload);
+        break;
+      case "addTimerSession":
+        appendRowBySchema(ss, "TimerSessions", payload);
+        break;
+      case "addGoal":
+        appendRowBySchema(ss, "Goals", payload);
+        break;
+      case "updateGoal":
+        updateRowById(ss, "Goals", payload);
+        break;
+      case "addReminder":
+        appendRowBySchema(ss, "Reminders", payload);
+        break;
+      case "updateReminder":
+        updateRowById(ss, "Reminders", payload);
+        break;
+      case "updateSetting":
+        upsertSetting(ss, payload.key, payload.value);
+        break;
+      case "deleteItem":
+        deleteRowById(ss, payload.sheet, payload.id);
+        break;
+      default:
+        return jsonResponse({ status: "error", message: "Action POST tidak dikenali: " + action });
+    }
+    return jsonResponse({ status: "success", action: action });
+  } catch (err) {
+    return jsonResponse({ status: "error", message: err.toString() });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function validateTx(tx) {
+  tx.amount = Math.max(0, Number(tx.amount) || 0);
+  tx.type = tx.type === "income" ? "income" : "expense";
+  tx.category = String(tx.category || "Lainnya").trim();
+  tx.source = tx.source === "chatbot" ? "chatbot" : "manual";
+  tx.date = tx.date || todayISO();
+  return tx;
+}
+
+function buildRecap(ss, period) {
+  const list = readSheetAsObjects(ss, "Transactions");
+  const today = todayISO();
+  const month = today.slice(0, 7);
+  const year = today.slice(0, 4);
+
+  const filtered = list.filter(t => {
+    const d = String(t.date || "");
+    if (period === "daily") return d === today;
+    if (period === "monthly") return d.startsWith(month);
+    if (period === "yearly") return d.startsWith(year);
+    const diff = (new Date(today) - new Date(d)) / 86400000;
+    return diff >= 0 && diff <= 7;
+  });
+
+  const income = filtered.filter(t => t.type === "income").reduce((a, b) => a + Number(b.amount || 0), 0);
+  const expense = filtered.filter(t => t.type === "expense").reduce((a, b) => a + Number(b.amount || 0), 0);
+  return { period: period, income: income, expense: expense, net: income - expense, count: filtered.length };
+}
+
+function readSheetAsObjects(ss, sheetName) {
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  const data = sheet.getDataRange().getValues();
+  const headers = data[0];
+  return data.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+}
+
+function readSettings(ss) {
+  const rows = readSheetAsObjects(ss, "Settings");
+  const out = { monthlyBudget: 3000000 };
+  rows.forEach(r => { out[r.key] = isNaN(r.value) ? r.value : Number(r.value); });
+  return out;
+}
+
+function upsertSetting(ss, key, value) {
+  const sheet = ss.getSheetByName("Settings");
+  const data = sheet.getDataRange().getValues();
+  const now = nowWIB();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(key)) {
+      sheet.getRange(i + 1, 2, 1, 2).setValues([[value, now]]);
+      return;
+    }
+  }
+  sheet.appendRow([key, value, now]);
+}
+
+function appendRowBySchema(ss, sheetName, obj) {
+  const sheet = ss.getSheetByName(sheetName);
+  const headers = SHEET_SCHEMAS[sheetName];
+  if (!obj.id) obj.id = Utilities.getUuid();
+  if (!obj.timestamp) obj.timestamp = nowWIB();
+  sheet.appendRow(headers.map(h => obj[h] !== undefined ? obj[h] : ""));
+}
+
+function updateRowById(ss, sheetName, obj) {
+  const sheet = ss.getSheetByName(sheetName);
+  const headers = SHEET_SCHEMAS[sheetName];
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(obj.id)) {
+      const row = headers.map(h => obj[h] !== undefined ? obj[h] : data[i][headers.indexOf(h)]);
+      sheet.getRange(i + 1, 1, 1, headers.length).setValues([row]);
+      return true;
+    }
+  }
+  return false;
+}
+
+function deleteRowById(ss, sheetName, id) {
+  const sheet = ss.getSheetByName(sheetName);
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(id)) {
+      sheet.deleteRow(i + 1);
+      return true;
+    }
+  }
+  return false;
+}
