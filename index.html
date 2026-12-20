@@ -29,7 +29,7 @@
      * Tempel URL Web App (/exec) dari Google Apps Script Anda di bawah ini.
      * =========================================================================
      */
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybBt30s98Vf-CKjFSb2iOVRUuhbIztCG7tZ9PRw5b3J4F6A7znQ-41FaFJWxR5x0yP/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynKq3x2xr_YgOyob-LU62Y2NLkwczazGpxAR-t7SBZDibw8GY5mYF6BtNP-C7RTIEs/exec";
     const API_URL = SCRIPT_URL;
     const OFFICIAL_LOGO = "https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg";
 
@@ -584,11 +584,11 @@
         <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center"><i data-lucide="bot" class="w-4 h-4"></i></div>
         <div>
           <div class="text-xs font-extrabold leading-none">SIFA AI Finance</div>
-          <div class="text-[10px] text-indigo-100 mt-0.5">Asisten Keuangan • Mode Lokal</div>
+          <div class="text-[10px] text-indigo-100 mt-0.5">Asisten Pintar • Memori Aktif</div>
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button onclick="clearChat()" title="Hapus Chat" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        <button onclick="clearChat()" title="Hapus Riwayat Chat" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
         <button onclick="toggleChatPanel()" title="Tutup" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
     </div>
@@ -596,13 +596,14 @@
     <div id="sifaChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs bg-slate-50/70 dark:bg-slate-950/50" data-lenis-prevent></div>
 
     <div class="px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
-      <button onclick="sendQuickChat('Rekap hari ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Rekap hari ini</button>
-      <button onclick="sendQuickChat('Rekap minggu ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Minggu ini</button>
+      <button onclick="sendQuickChat('Hari ini aku jajan apa aja?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Jajan hari ini</button>
+      <button onclick="sendQuickChat('Kemarin habis berapa?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Kemarin</button>
+      <button onclick="sendQuickChat('Uangku sisa berapa?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Sisa saldo</button>
       <button onclick="sendQuickChat('Rekap bulan ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Bulan ini</button>
     </div>
 
     <form onsubmit="handleChatSubmit(event)" class="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2">
-      <input id="sifaChatInput" type="text" placeholder="Contoh: jajan bakso 15rb & es teh 5k" autocomplete="off"
+      <input id="sifaChatInput" type="text" placeholder="Contoh: jajan cilok 10k, atau kemarin habis berapa?" autocomplete="off"
         class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
       <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
         <i data-lucide="send" class="w-4 h-4"></i>
@@ -672,7 +673,20 @@
     const isApiConfigured = SCRIPT_URL && SCRIPT_URL.startsWith('http') && !SCRIPT_URL.includes('TEMPEL');
     let walletChartInstance = null;
     let lenisInstance = null;
-    let pendingChatTxs = null;
+
+    // ---------- STATE SIFA AI (MEMORI & KONTEKS PERMANEN) ----------
+    const CHAT_STORAGE_KEY = 'sakuday_chat_history_v1';
+    const CHAT_CTX_KEY = 'sakuday_chat_context_v1';
+    let chatHistory = []; // [{ id, role: 'user'|'bot', text, html, timestamp }]
+    let chatContext = {
+      pendingTxs: null,          // transaksi menunggu konfirmasi
+      lastDraftTxs: [],          // transaksi terakhir yg disebut/disimpan di percakapan ini
+      lastPeriod: 'daily',       // periode terakhir yg dibahas
+      lastPeriodLabel: 'hari ini',
+      lastFilteredTxs: [],       // hasil rekap terakhir untuk pertanyaan lanjutan
+      lastExpenseTotal: 0,
+      lastComparePrev: null
+    };
 
     let timerState = {
       running: false,
@@ -700,8 +714,15 @@
     }
 
     function getTodayISO() {
-      const d = new Date();
+      const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDaysISO(baseISO, offset) {
+      const [y, m, d] = baseISO.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + offset);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
     function normalizeDateStr(val) {
@@ -910,6 +931,20 @@
           state.goals = (d.goals || []).map(g => ({ ...g, currentValue: Number(g.currentValue) || 0, targetValue: Number(g.targetValue) || 1, deadline: normalizeDateStr(g.deadline) }));
           state.reminders = (d.reminders || []).map(r => ({ ...r, active: r.active === true || String(r.active) === 'true' }));
           if (d.settings) state.settings = { ...state.settings, ...d.settings };
+
+          // Sinkronisasi riwayat chat dari Google Sheets jika tersedia & belum ada secara lokal
+          if (Array.isArray(d.chatHistory) && d.chatHistory.length > 0 && chatHistory.length === 0) {
+            chatHistory = d.chatHistory.map(m => ({
+              id: m.id || genId('MSG'),
+              role: m.role === 'user' ? 'user' : 'bot',
+              text: m.message || '',
+              html: m.role === 'user' ? escapeHTML(m.message || '') : (m.message || ''),
+              timestamp: m.timestamp || ''
+            }));
+            saveChatLocal();
+            renderChatHistory();
+          }
+
           saveLocal();
           document.getElementById('syncStatusText').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Terhubung Google Sheets`;
           showToast('Tersinkronisasi dengan Google Sheets');
@@ -1574,7 +1609,47 @@
       Notification.requestPermission().then(res => showToast(res === 'granted' ? 'Notifikasi diizinkan!' : 'Izin notifikasi ditolak', res === 'granted' ? 'success' : 'info'));
     }
 
-    // ---------- SIFA AI FINANCE ASSISTANT ----------
+    // =========================================================================
+    // SIFA AI SMART FINANCE ASSISTANT (MEMORI PERMANEN + GEN Z NLP + KONTEKS)
+    // =========================================================================
+    function saveChatLocal() {
+      try {
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory.slice(-150)));
+        localStorage.setItem(CHAT_CTX_KEY, JSON.stringify(chatContext));
+      } catch (e) { console.error(e); }
+    }
+
+    function loadChatLocal() {
+      try {
+        const rawH = localStorage.getItem(CHAT_STORAGE_KEY);
+        if (rawH) chatHistory = JSON.parse(rawH) || [];
+        const rawC = localStorage.getItem(CHAT_CTX_KEY);
+        if (rawC) chatContext = { ...chatContext, ...JSON.parse(rawC) };
+      } catch (e) { console.error(e); }
+    }
+
+    function renderChatHistory() {
+      const box = document.getElementById('sifaChatMessages');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!chatHistory.length) {
+        addBotMsg('Halo! Aku <b>SIFA</b>, asisten keuangan SAKUDAY yang siap diajak ngobrol santai 😎<br>Coba ketik: <i>"tadi jajan cilok 10k"</i>, <i>"dapet duit 50rb"</i>, atau <i>"hari ini aku jajan apa aja?"</i>.', false);
+        return;
+      }
+      chatHistory.forEach(m => {
+        const div = document.createElement('div');
+        div.className = m.role === 'user' ? 'flex justify-end' : 'flex justify-start';
+        const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).replace('.', ':') : '';
+        if (m.role === 'user') {
+          div.innerHTML = `<div class="max-w-[82%]"><div class="bg-brand-600 text-white px-3 py-2 rounded-2xl rounded-tr-sm shadow-sm">${escapeHTML(m.text)}</div><div class="text-[9px] text-slate-400 text-right mt-0.5">${timeStr}</div></div>`;
+        } else {
+          div.innerHTML = `<div class="max-w-[88%]"><div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">${m.html || escapeHTML(m.text)}</div><div class="text-[9px] text-slate-400 mt-0.5">${timeStr}</div></div>`;
+        }
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
     function toggleChatPanel() {
       const p = document.getElementById('sifaChatPanel');
       p.classList.toggle('hidden');
@@ -1582,36 +1657,45 @@
         if (window.Motion && typeof window.Motion.animate === 'function') {
           window.Motion.animate(p, { opacity: [0, 1], y: [14, 0], scale: [0.97, 1] }, { duration: 0.22 });
         }
-        const box = document.getElementById('sifaChatMessages');
-        if (!box.children.length) {
-          addBotMsg('Halo! Saya <b>SIFA</b>, asisten keuangan SAKUDAY.<br>Coba ketik: <i>"jajan bakso 15rb dan es teh 5k"</i> atau <i>"rekap minggu ini"</i>.');
-        }
+        renderChatHistory();
       }
       lucide.createIcons();
     }
 
     function clearChat() {
-      document.getElementById('sifaChatMessages').innerHTML = '';
-      pendingChatTxs = null;
-      addBotMsg('Percakapan dibersihkan. Ada yang bisa saya bantu?');
+      confirmAction('Hapus seluruh riwayat percakapan SIFA AI?', async () => {
+        chatHistory = [];
+        chatContext = { pendingTxs: null, lastDraftTxs: [], lastPeriod: 'daily', lastPeriodLabel: 'hari ini', lastFilteredTxs: [], lastExpenseTotal: 0, lastComparePrev: null };
+        saveChatLocal();
+        renderChatHistory();
+        showToast('Riwayat chat dihapus');
+        await apiCall('clearChatHistory', {});
+      });
     }
 
     function addUserMsg(text) {
-      const box = document.getElementById('sifaChatMessages');
-      const div = document.createElement('div');
-      div.className = 'flex justify-end';
-      div.innerHTML = `<div class="bg-brand-600 text-white px-3 py-2 rounded-2xl rounded-tr-sm max-w-[82%] shadow-sm">${escapeHTML(text)}</div>`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      const msg = { id: genId('MSG'), role: 'user', text, html: escapeHTML(text), timestamp: new Date().toISOString() };
+      chatHistory.push(msg);
+      saveChatLocal();
+      renderChatHistory();
+      apiCall('addChatMessage', { id: msg.id, role: 'user', message: text, timestamp: msg.timestamp });
     }
 
-    function addBotMsg(html) {
-      const box = document.getElementById('sifaChatMessages');
-      const div = document.createElement('div');
-      div.className = 'flex justify-start';
-      div.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm max-w-[88%] shadow-sm leading-relaxed">${html}</div>`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+    function addBotMsg(html, persist = true) {
+      if (persist) {
+        const msg = { id: genId('MSG'), role: 'bot', text: html.replace(/<[^>]*>/g, ''), html, timestamp: new Date().toISOString() };
+        chatHistory.push(msg);
+        saveChatLocal();
+        renderChatHistory();
+        apiCall('addChatMessage', { id: msg.id, role: 'bot', message: html, timestamp: msg.timestamp });
+      } else {
+        const box = document.getElementById('sifaChatMessages');
+        const div = document.createElement('div');
+        div.className = 'flex justify-start';
+        div.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm max-w-[88%] shadow-sm leading-relaxed">${html}</div>`;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
     }
 
     function sendQuickChat(text) {
@@ -1619,15 +1703,147 @@
       handleChatSubmit({ preventDefault: () => {} });
     }
 
+    // Konversi kata angka bahasa Indonesia -> angka (misal: "sepuluh ribu" -> "10 ribu")
+    function normalizeWordNumbers(text) {
+      let s = text.toLowerCase();
+      const map = {
+        'seratus': '100', 'setengah juta': '500000', 'sejuta': '1000000', 'seribu': '1000',
+        'dua puluh lima': '25', 'dua puluh': '20', 'tiga puluh': '30', 'empat puluh': '40',
+        'lima puluh': '50', 'enam puluh': '60', 'tujuh puluh': '70', 'delapan puluh': '80',
+        'sembilan puluh': '90', 'lima belas': '15', 'dua belas': '12', 'sepuluh': '10',
+        'sebelas': '11', 'sembilan': '9', 'delapan': '8', 'tujuh': '7', 'enam': '6',
+        'lima': '5', 'empat': '4', 'tiga': '3', 'dua': '2', 'satu': '1'
+      };
+      Object.keys(map).sort((a, b) => b.length - a.length).forEach(k => {
+        s = s.replace(new RegExp(`\\b${k}\\b`, 'g'), map[k]);
+      });
+      return s;
+    }
+
     function parseNominalIndo(str) {
-      const s = str.toLowerCase().replace(/\./g, '').replace(',', '.');
-      const mJuta = s.match(/(\d+(?:\.\d+)?)\s*(juta|jt)/);
+      const s = normalizeWordNumbers(str).replace(/\./g, '').replace(',', '.');
+      const mJuta = s.match(/(\d+(?:\.\d+)?)\s*(juta|jt)\b/);
       if (mJuta) return Math.round(parseFloat(mJuta[1]) * 1000000);
       const mRibu = s.match(/(\d+(?:\.\d+)?)\s*(ribu|rb|k)\b/);
       if (mRibu) return Math.round(parseFloat(mRibu[1]) * 1000);
-      const mPlain = s.match(/(\d{3,})/);
+      const mPlain = s.match(/\b(\d{3,})\b/);
       if (mPlain) return parseInt(mPlain[1], 10);
       return 0;
+    }
+
+    function detectCategory(text, type) {
+      const s = text.toLowerCase();
+      if (type === 'income') {
+        if (/(uang saku|ortu|orang tua|ayah|ibu|mama|papa)/.test(s)) return 'Uang Saku';
+        if (/(gaji|gajian|upah)/.test(s)) return 'Gaji';
+        if (/(bonus|thr|insentif)/.test(s)) return 'Bonus';
+        if (/(hadiah|kado|angpao)/.test(s)) return 'Hadiah';
+        if (/(jual|jualan|cuan|profit|omzet|freelance)/.test(s)) return 'Hasil Penjualan';
+        if (/(tf|transfer)/.test(s)) return 'Transfer Masuk';
+        return 'Pendapatan Lainnya';
+      }
+      if (/(kopi|ngopi|es teh|teh|boba|minum|jus|susu|air|matcha)/.test(s)) return 'Minuman';
+      if (/(bakso|cilok|nasi|makan|jajan|mie|roti|ayam|sate|burger|snack|kue|sarapan|seblak|pentol|gorengan)/.test(s)) return 'Makanan';
+      if (/(bensin|ojol|gojek|grab|angkot|bus|kereta|parkir|tol|transport)/.test(s)) return 'Transportasi';
+      if (/(nonton|bioskop|game|topup|top up|nongki|hiburan|konser|spotify|netflix)/.test(s)) return 'Hiburan';
+      if (/(buku|kuliah|sekolah|spp|kursus|alat tulis|pulpen|print|fotokopi)/.test(s)) return 'Pendidikan';
+      if (/(baju|sepatu|celana|tas|belanja|shopee|tokped|checkout|skincare|sabun|shampo)/.test(s)) return 'Belanja';
+      if (/(obat|dokter|apotek|vitamin|pulsa|kuota|listrik|wifi|kost)/.test(s)) return 'Kebutuhan Pribadi';
+      return 'Pengeluaran Lainnya';
+    }
+
+    function getBalanceNow() {
+      const inc = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const exp = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount || 0), 0);
+      return inc - exp;
+    }
+
+    function parseRequestedPeriod(lower) {
+      const today = getTodayISO();
+      const monthNames = { januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06', juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12' };
+
+      // Tanggal spesifik misal "15 desember"
+      const mDate = lower.match(/\b(\d{1,2})\s+(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b/);
+      if (mDate) {
+        const day = String(mDate[1]).padStart(2, '0');
+        const mo = monthNames[mDate[2]];
+        const yr = today.slice(0, 4);
+        const iso = `${yr}-${mo}-${day}`;
+        return { key: 'date', label: `${Number(day)} ${mDate[2]} ${yr}`, filter: t => t.date === iso };
+      }
+
+      if (lower.includes('kemarin')) {
+        const yISO = addDaysISO(today, -1);
+        return { key: 'yesterday', label: 'kemarin', filter: t => t.date === yISO };
+      }
+      if (lower.includes('besok')) {
+        const bISO = addDaysISO(today, 1);
+        return { key: 'tomorrow', label: 'besok', filter: t => t.date === bISO, isFuture: true };
+      }
+      if (lower.includes('minggu lalu')) {
+        const end = addDaysISO(today, -7);
+        const start = addDaysISO(today, -13);
+        return { key: 'last_week', label: 'minggu lalu', filter: t => t.date >= start && t.date <= end };
+      }
+      if (lower.includes('minggu ini') || lower.includes('seminggu')) {
+        const start = addDaysISO(today, -6);
+        return { key: 'weekly', label: 'minggu ini', filter: t => t.date >= start && t.date <= today };
+      }
+      if (lower.includes('bulan lalu')) {
+        const [y, m] = today.split('-').map(Number);
+        const prevDate = new Date(y, m - 2, 1);
+        const prevStr = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+        return { key: 'last_month', label: 'bulan lalu', filter: t => (t.date || '').startsWith(prevStr) };
+      }
+      if (lower.includes('bulan ini')) {
+        const mo = today.slice(0, 7);
+        return { key: 'monthly', label: 'bulan ini', filter: t => (t.date || '').startsWith(mo) };
+      }
+      if (lower.includes('tahun ini') || lower.includes('setahun')) {
+        const yr = today.slice(0, 4);
+        return { key: 'yearly', label: 'tahun ini', filter: t => (t.date || '').startsWith(yr) };
+      }
+      return { key: 'daily', label: 'hari ini', filter: t => t.date === today };
+    }
+
+    function buildRecapMessage(periodObj) {
+      if (periodObj.isFuture) {
+        const tomorrowISO = addDaysISO(getTodayISO(), 1);
+        const sch = state.schedules.filter(s => s.date === tomorrowISO);
+        const rem = state.reminders.filter(r => r.active);
+        let msg = `Untuk <b>besok (${tomorrowISO})</b>, belum ada transaksi aktual karena belum terjadi.<br>`;
+        if (sch.length) msg += `<br>Jadwal besok:<br>` + sch.map(s => `• ${escapeHTML(s.title)} (${escapeHTML(s.startTime)})`).join('<br>');
+        else msg += `<br>Belum ada jadwal kegiatan untuk besok.`;
+        if (rem.length) msg += `<br><br>Pengingat aktif:<br>` + rem.slice(0, 3).map(r => `• ${escapeHTML(r.title)} (${escapeHTML(r.time)})`).join('<br>');
+        return msg;
+      }
+
+      const filtered = state.transactions.filter(periodObj.filter);
+      const inc = filtered.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const expList = filtered.filter(t => t.type === 'expense');
+      const exp = expList.reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      // Simpan konteks untuk pertanyaan lanjutan
+      chatContext.lastPeriod = periodObj.key;
+      chatContext.lastPeriodLabel = periodObj.label;
+      chatContext.lastFilteredTxs = filtered;
+      chatContext.lastExpenseTotal = exp;
+      saveChatLocal();
+
+      if (!filtered.length) {
+        return `Belum ada transaksi yang tercatat untuk <b>${escapeHTML(periodObj.label)}</b> nih. Kalau ada, tinggal bilang ke aku ya!`;
+      }
+
+      const itemsHtml = filtered.slice(0, 6).map(t =>
+        `• ${escapeHTML(t.note || t.category)}: <b>${t.type === 'income' ? '+' : '-'}${formatRupiah(t.amount)}</b>`
+      ).join('<br>');
+      const extra = filtered.length > 6 ? `<br><i>...dan ${filtered.length - 6} transaksi lainnya</i>` : '';
+
+      return `Rekap keuangan <b>${escapeHTML(periodObj.label)}</b>:<br>${itemsHtml}${extra}<br><br>` +
+        `Pemasukan: <span class="text-emerald-600 font-bold">${formatRupiah(inc)}</span><br>` +
+        `Pengeluaran: <span class="text-rose-600 font-bold">${formatRupiah(exp)}</span><br>` +
+        `Selisih bersih: <b>${formatRupiah(inc - exp)}</b><br>` +
+        `Saldo saat ini: <b>${formatRupiah(getBalanceNow())}</b>`;
     }
 
     async function handleChatSubmit(e) {
@@ -1640,60 +1856,125 @@
 
       const lower = text.toLowerCase();
 
-      // Konfirmasi simpan transaksi sebelumnya
-      if (pendingChatTxs && /^(ya|iya|simpan|ok|oke|boleh|gas)$/.test(lower)) {
-        const toSave = [...pendingChatTxs];
-        pendingChatTxs = null;
+      // 1. Konfirmasi simpan transaksi yang menunggu
+      if (chatContext.pendingTxs && /^(ya|iya|simpan|ok|oke|boleh|gas|lanjut|save|yes)$/.test(lower)) {
+        const toSave = [...chatContext.pendingTxs];
+        chatContext.pendingTxs = null;
+        chatContext.lastDraftTxs = toSave;
         toSave.forEach(tx => state.transactions.push(tx));
         saveLocal();
+        saveChatLocal();
         renderAll();
-        addBotMsg(`Berhasil menyimpan <b>${toSave.length} transaksi</b> ke Dompet SAKUDAY!`);
+        const total = toSave.reduce((a, b) => a + b.amount, 0);
+        addBotMsg(`Siap, beres! <b>${toSave.length} transaksi</b> (total ${formatRupiah(total)}) sudah masuk ke Dompet SAKUDAY.<br>Saldo terbarumu: <b>${formatRupiah(getBalanceNow())}</b> ✨`);
         await apiCall('addTransactionsBatch', toSave);
         return;
       }
-      if (pendingChatTxs && /^(tidak|batal|cancel|gak)$/.test(lower)) {
-        pendingChatTxs = null;
-        addBotMsg('Oke, pencatatan dibatalkan.');
+      if (chatContext.pendingTxs && /^(tidak|batal|cancel|gak|ga|engga|jangan)$/.test(lower)) {
+        chatContext.pendingTxs = null;
+        saveChatLocal();
+        addBotMsg('Oke, pencatatannya aku batalkan ya.');
         return;
       }
 
-      // Rekap keuangan
-      if (lower.includes('rekap') || lower.includes('laporan') || lower.includes('berapa')) {
-        let period = 'daily', label = 'hari ini';
-        if (lower.includes('minggu')) { period = 'weekly'; label = 'minggu ini'; }
-        else if (lower.includes('bulan')) { period = 'monthly'; label = 'bulan ini'; }
-        else if (lower.includes('tahun')) { period = 'yearly'; label = 'tahun ini'; }
-
+      // 2. Pertanyaan lanjutan: "totalnya berapa?" / "yang paling mahal apa?" / "bandingkan"
+      if (/(totalnya berapa|berapa totalnya|jadi berapa)/.test(lower) && (chatContext.pendingTxs || chatContext.lastDraftTxs.length)) {
+        const list = chatContext.pendingTxs || chatContext.lastDraftTxs;
+        const tot = list.reduce((a, b) => a + Number(b.amount || 0), 0);
+        addBotMsg(`Total dari <b>${list.length} transaksi</b> tadi adalah <b>${formatRupiah(tot)}</b>.`);
+        return;
+      }
+      if (/(paling mahal|terbesar|paling banyak)/.test(lower) && chatContext.lastFilteredTxs.length) {
+        const exps = chatContext.lastFilteredTxs.filter(t => t.type === 'expense');
+        if (!exps.length) {
+          addBotMsg(`Di periode <b>${escapeHTML(chatContext.lastPeriodLabel)}</b> belum ada pengeluaran.`);
+          return;
+        }
+        const maxTx = exps.reduce((a, b) => Number(b.amount) > Number(a.amount) ? b : a);
+        addBotMsg(`Yang paling mahal di <b>${escapeHTML(chatContext.lastPeriodLabel)}</b> itu <b>${escapeHTML(maxTx.note || maxTx.category)}</b> sebesar <b>${formatRupiah(maxTx.amount)}</b>.`);
+        return;
+      }
+      if (/bandingkan/.test(lower)) {
         const today = getTodayISO();
-        const filtered = state.transactions.filter(t => {
-          if (!t.date) return false;
-          if (period === 'daily') return t.date === today;
-          if (period === 'monthly') return t.date.startsWith(today.slice(0, 7));
-          if (period === 'yearly') return t.date.startsWith(today.slice(0, 4));
-          const diff = (new Date(today) - new Date(t.date)) / 86400000;
-          return diff >= 0 && diff <= 7;
-        });
-        const inc = filtered.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
-        const exp = filtered.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
-        addBotMsg(`<b>Rekap ${label}:</b><br>Pemasukan: <span class="text-emerald-600 font-bold">${formatRupiah(inc)}</span><br>Pengeluaran: <span class="text-rose-600 font-bold">${formatRupiah(exp)}</span><br>Selisih: <b>${formatRupiah(inc - exp)}</b><br>Total transaksi: ${filtered.length}`);
+        const yest = addDaysISO(today, -1);
+        const expToday = state.transactions.filter(t => t.type === 'expense' && t.date === today).reduce((a, b) => a + Number(b.amount), 0);
+        const expYest = state.transactions.filter(t => t.type === 'expense' && t.date === yest).reduce((a, b) => a + Number(b.amount), 0);
+        const diff = expToday - expYest;
+        const status = diff > 0 ? `lebih boros ${formatRupiah(diff)}` : diff < 0 ? `lebih hemat ${formatRupiah(Math.abs(diff))}` : 'sama persis';
+        addBotMsg(`Perbandingan pengeluaran:<br>• Kemarin: <b>${formatRupiah(expYest)}</b><br>• Hari ini: <b>${formatRupiah(expToday)}</b><br><br>Hari ini kamu <b>${status}</b> dibanding kemarin.`);
         return;
       }
 
-      // Deteksi transaksi dari kalimat
-      const isIncome = /(dapat|dikasih|terima|gaji|masuk|bonus|jualan|uang saku)/.test(lower);
-      const segments = text.split(/\b(?:dan|terus|lalu|sama|,)\b/i).map(s => s.trim()).filter(Boolean);
+      // 3. Pertanyaan Saldo
+      if (/(sisa berapa|saldo|punya uang berapa|uangku sekarang|bokek)/.test(lower) && !/(beli|jajan|dapat|dapet|dikasih|gajian)/.test(lower)) {
+        const bal = getBalanceNow();
+        const mood = bal <= 20000 ? 'Wah agak bokek nih, yuk irit dulu! 😅' : 'Kondisi saldo masih aman terkendali 👍';
+        addBotMsg(`Saldo terakhirmu di SAKUDAY saat ini: <b>${formatRupiah(bal)}</b>.<br>${mood}`);
+        return;
+      }
+
+      // 4. Transaksi Non-Pengeluaran / Rencana / Ditraktir / Transfer Internal
+      if (/(ditraktir|traktiran dari)/.test(lower)) {
+        addBotMsg('Asyik ditraktir! Karena bukan uangmu yang keluar, ini <b>tidak aku catat sebagai pengeluaran</b> ya 😄');
+        return;
+      }
+      if (/(besok mau|rencana mau|nanti mau|minggu depan mau)/.test(lower)) {
+        addBotMsg('Oke, aku catat ini sebagai <b>rencana</b> saja ya, belum aku masukkan ke transaksi karena belum terjadi.');
+        return;
+      }
+      if (/(rekening sendiri|antar dompet|dompet sendiri)/.test(lower)) {
+        addBotMsg('Transfer ke rekening/dompet sendiri itu <b>perpindahan internal</b>, jadi tidak aku catat sebagai pengeluaran konsumtif ya.');
+        return;
+      }
+      if (/(kehilangan uang|hilang uang|uang hilang)/.test(lower)) {
+        const amt = parseNominalIndo(text);
+        addBotMsg(amt > 0
+          ? `Waduh turut prihatin 😔 Kehilangan uang sebesar <b>${formatRupiah(amt)}</b> mau aku catat sebagai pengeluaran kategori <i>Kebutuhan Pribadi/Lainnya</i>?`
+          : 'Waduh turut prihatin 😔 Nominalnya berapa? Biar bisa aku bantu konfirmasi pencatatannya.');
+        if (amt > 0) {
+          chatContext.pendingTxs = [{ id: genId('TX'), type: 'expense', amount: amt, category: 'Pengeluaran Lainnya', note: 'Uang hilang', date: getTodayISO(), source: 'chatbot', timestamp: new Date().toISOString() }];
+          saveChatLocal();
+        }
+        return;
+      }
+      if (/(nabung|menabung|simpan ke tabungan)/.test(lower) && parseNominalIndo(text) > 0) {
+        addBotMsg('Menabung itu <b>pemindahan dana ke Target Nabung</b>, bukan pengeluaran konsumtif! Kamu bisa menambahkannya langsung lewat menu <b>Dompet & Target Nabung</b> agar progress targetmu ikut naik.');
+        return;
+      }
+      if (/(utang|hutang|pinjam)/.test(lower)) {
+        addBotMsg('Utang/piutang sebaiknya dipisahkan dari pengeluaran harian biasa agar laporan bulananmu tetap akurat. Saat ini fitur pencatatan utang terpisah belum tersedia di Dompet.');
+        return;
+      }
+
+      // 5. Rekap Keuangan Bahasa Bebas
+      if (/(rekap|laporan|berapa|habis|apa aja|beli apa|jajan apa|pengeluaran|pemasukan|kalau kemarin|boncos)/.test(lower) && parseNominalIndo(text) === 0) {
+        const periodObj = parseRequestedPeriod(lower);
+        addBotMsg(buildRecapMessage(periodObj));
+        return;
+      }
+
+      // 6. Deteksi Transaksi (Pemasukan / Pengeluaran) + Gen Z Keywords
+      const isGlobalIncome = /(dapat|dapet|dikasih|terima|gaji|gajian|masuk|bonus|cuan|jualan|uang saku|hadiah)/.test(lower);
+      const segments = text.split(/\b(?:dan|terus|lalu|sama|trus|,)\b/i).map(s => s.trim()).filter(Boolean);
       const found = [];
+
       segments.forEach(seg => {
         const amt = parseNominalIndo(seg);
         if (amt > 0) {
-          const segIsInc = /(dapat|dikasih|terima|gaji|masuk|bonus|jualan|uang saku)/i.test(seg) || (segments.length === 1 && isIncome);
+          const segIsInc = /(dapat|dapet|dikasih|terima|gaji|gajian|masuk|bonus|cuan|jualan|uang saku|hadiah)/i.test(seg) || (segments.length === 1 && isGlobalIncome);
+          const type = segIsInc ? 'income' : 'expense';
+          const cat = detectCategory(seg, type);
+          const cleanNote = normalizeWordNumbers(seg)
+            .replace(/\d+([.,]\d+)?\s*(juta|jt|ribu|rb|k)?/gi, '')
+            .replace(/\b(tadi|aku|saya|abis|habis|barusan|spending|beli|jajan|buat|untuk|keluar|duit|uang|sebesar|rp|dapet|dapat|dikasih|terima|nongki|ngopi)\b/gi, '')
+            .trim();
           found.push({
             id: genId('TX'),
-            type: segIsInc ? 'income' : 'expense',
+            type,
             amount: amt,
-            category: segIsInc ? 'Pemasukan' : 'Lainnya',
-            note: seg.replace(/\d+([.,]\d+)?\s*(juta|jt|ribu|rb|k)?/gi, '').trim() || (segIsInc ? 'Pemasukan Chat' : 'Pengeluaran Chat'),
-            date: getTodayISO(),
+            category: cat,
+            note: cleanNote ? cleanNote.charAt(0).toUpperCase() + cleanNote.slice(1) : cat,
+            date: lower.includes('kemarin') ? addDaysISO(getTodayISO(), -1) : getTodayISO(),
             source: 'chatbot',
             timestamp: new Date().toISOString()
           });
@@ -1701,11 +1982,14 @@
       });
 
       if (found.length) {
-        pendingChatTxs = found;
-        const lines = found.map(t => `• ${escapeHTML(t.note)}: <b>${t.type === 'income' ? '+' : '-'}${formatRupiah(t.amount)}</b>`).join('<br>');
-        addBotMsg(`Saya menemukan ${found.length} transaksi:<br>${lines}<br><br>Ketik <b>"ya"</b> untuk simpan ke Dompet, atau <b>"batal"</b>.`);
+        chatContext.pendingTxs = found;
+        chatContext.lastDraftTxs = found;
+        saveChatLocal();
+        const total = found.reduce((a, b) => a + b.amount, 0);
+        const lines = found.map(t => `• ${escapeHTML(t.note)} <i>(${escapeHTML(t.category)})</i>: <b>${t.type === 'income' ? '+' : '-'}${formatRupiah(t.amount)}</b>`).join('<br>');
+        addBotMsg(`Siap! Aku menemukan ${found.length} transaksi:<br>${lines}<br><br>Total: <b>${formatRupiah(total)}</b>.<br>Ketik <b>"ya"</b> untuk simpan ke Dompet, atau <b>"batal"</b>.`);
       } else {
-        addBotMsg('Maaf, saya belum menemukan nominal uang. Coba contoh: <i>"beli kopi 15rb"</i> atau <i>"rekap bulan ini"</i>.');
+        addBotMsg('Aku belum nangkap nominal uangnya nih 😅<br>Coba contoh: <i>"tadi jajan cilok 10k"</i>, <i>"dapet uang saku 50rb"</i>, atau tanya <i>"hari ini habis berapa?"</i>.');
       }
     }
 
@@ -1719,13 +2003,13 @@
         lenisInstance = new Lenis({ autoRaf: true });
       }
       loadLocal();
+      loadChatLocal();
       updateClockWIB();
       setInterval(updateClockWIB, 1000);
       startHeroMorph();
       renderAll();
       switchTab('dashboard');
 
-      // Hilangkan Splash Screen dengan cepat
       setTimeout(() => {
         const s = document.getElementById('splashScreen');
         if (s) s.classList.add('hide');
