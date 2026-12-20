@@ -10,11 +10,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Canvas Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <!-- GSAP & ScrollTrigger -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Motion One -->
+  <script src="https://cdn.jsdelivr.net/npm/motion@10.18.0/dist/motion.js"></script>
   <!-- Lenis Smooth Scroll -->
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <!-- Font Inter -->
@@ -26,12 +26,12 @@
     /**
      * =========================================================================
      * KONFIGURASI UTAMA API GOOGLE APPS SCRIPT
-     * Tempel URL Web App deployment dari Google Apps Script di bawah ini.
+     * Tempel URL Web App (/exec) dari Google Apps Script Anda di bawah ini.
      * =========================================================================
      */
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyuQ2z1FlCma0RG9zVEHuEM0Vsbk23Ro6tXu8YJsRQ2xPSHGYtpB_PkEit5TzDkOMAI/exec";
-    const API_URL = SCRIPT_URL; // Alias kompatibilitas
-    const OFFICIAL_LOGO_URL = "https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybBt30s98Vf-CKjFSb2iOVRUuhbIztCG7tZ9PRw5b3J4F6A7znQ-41FaFJWxR5x0yP/exec";
+    const API_URL = SCRIPT_URL;
+    const OFFICIAL_LOGO = "https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg";
 
     tailwind.config = {
       darkMode: 'class',
@@ -47,30 +47,18 @@
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
     body {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: calc(155px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: 140px;
+      overflow-x: hidden;
     }
-    /* Transisi Section dengan durasi lebih terasa (1.2s) */
-    .view-section { animation: fadeSlide 0.65s cubic-bezier(0.16, 1, 0.3, 1); }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    /* Animasi stagger kartu setiap kali menu dibuka (1.2 - 1.6 detik) */
-    .menu-enter-card {
-      animation: menuCardEnter 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-      animation-delay: calc(var(--card-idx, 0) * 110ms);
-    }
-    @keyframes menuCardEnter {
-      0% { opacity: 0; transform: translateY(22px) scale(0.98); filter: blur(4px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
+
+    /* Branded Splash Screen (Fixed Overlay agar tidak ada ruang kosong di atas header) */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -80,157 +68,74 @@
       justify-content: center;
       background: linear-gradient(135deg, #4f46e5 0%, #4338ca 50%, #6d28d9 100%);
       color: #ffffff;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
-    #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-logo { animation: splashPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      animation: splashPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
     @keyframes splashPop {
-      0% { opacity: 0; transform: scale(0.75) translateY(16px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .loader-bar {
-      width: 140px; height: 4px; border-radius: 99px;
-      background: rgba(255, 255, 255, 0.25); overflow: hidden;
-    }
-    .loader-bar-fill {
-      width: 45%; height: 100%; border-radius: 99px; background: #fff;
-      animation: loaderSlide 1.2s ease-in-out infinite;
-    }
-    @keyframes loaderSlide {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(260%); }
+      from { opacity: 0; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
     }
 
-    /* Curved Cutout / Concave Floating Bottom Navigation */
-    .curved-nav-shell {
-      position: relative;
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 14px 40px -10px rgba(15, 23, 42, 0.18);
-      /* Cekungan melengkung di bagian tengah atas */
-      -webkit-mask-image: radial-gradient(circle 36px at 50% 0%, transparent 0, transparent 35px, black 36px);
-      mask-image: radial-gradient(circle 36px at 50% 0%, transparent 0, transparent 35px, black 36px);
+    /* Transisi Section cepat & responsif */
+    .view-section {
+      animation: fadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .dark .curved-nav-shell {
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 14px 40px -10px rgba(0, 0, 0, 0.65);
-    }
-
-    /* Sine Wave Text Animation */
-    .sine-char {
-      display: inline-block;
-      animation: sineWave 2.6s ease-in-out infinite;
-      animation-delay: calc(var(--i) * 0.06s);
-    }
-    @keyframes sineWave {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-
-    /* Split Reveal Animation (via Intersection Observer) */
-    .split-word {
-      display: inline-block;
-      opacity: 0;
-      transform: translateY(10px);
-      filter: blur(4px);
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
-    }
-    .split-reveal-active .split-word {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-    /* Animasi tambahan agar efek split-reveal langsung terlihat jelas */
-    .split-reveal {
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .split-reveal.split-reveal-active {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .dark .glass-bar {
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.65);
-    }
-
-    /* Text Morph Transition */
-    .morph-wrap {
-      display: inline-block;
-      min-height: 1.5em;
-      position: relative;
-      transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
-    }
-    .morph-wrap.morphing {
-      opacity: 0;
-      filter: blur(6px);
-      transform: translateY(-4px) scale(0.97);
-    }
-
-    /* Gooey SVG Wrapper */
-    .gooey-wrap {
-      filter: url('#gooey');
-    }
-    .gooey-bubble {
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .gooey-wrap:hover .gooey-bubble-1 { transform: translate(-18px, -14px) scale(1); }
-    .gooey-wrap:hover .gooey-bubble-2 { transform: translate(18px, -12px) scale(0.92); }
-    .gooey-wrap:hover .gooey-bubble-3 { transform: translate(0px, -22px) scale(0.85); }
-
-    /* Transisi Section */
-    .view-section { animation: fadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .tap-btn { transition: transform 0.14s ease, background-color 0.18s ease, opacity 0.18s ease; }
-    .tap-btn:active { transform: scale(0.95); }
-
-    .center-fab-shadow { box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.6); }
-
-    .timer-running-ring { animation: ringPulse 2s ease-in-out infinite; }
-    @keyframes ringPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.25); }
-      50% { box-shadow: 0 0 0 14px rgba(79, 70, 229, 0); }
+    /* Animasi stagger kartu cepat (0.38s) */
+    .menu-enter-card {
+      animation: menuCardEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--card-idx, 0) * 45ms);
+    }
+    @keyframes menuCardEnter {
+      0% { opacity: 0; transform: translateY(12px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Chatbot Typing Indicator & Bubbles */
-    .chat-bubble {
-      animation: bubbleIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Curved Cutout Glassmorphism Bottom Navigation */
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 12px 40px -10px rgba(15, 23, 42, 0.16);
     }
-    @keyframes bubbleIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .dark .glass-bar {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.55);
     }
-    .typing-dot {
-      width: 6px; height: 6px; border-radius: 99px; background: currentColor;
-      animation: typingBounce 1.2s infinite ease-in-out both;
-    }
-    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-    @keyframes typingBounce {
-      0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
-      40% { transform: scale(1); opacity: 1; }
+    .center-fab-shadow {
+      box-shadow: 0 12px 26px -6px rgba(79, 70, 229, 0.6);
     }
 
-    /* SIFA Footer Reveal */
-    .sifa-wordmark {
-      letter-spacing: 0.22em;
-      transition: letter-spacing 0.35s ease, color 0.25s ease;
+    /* Gooey SVG Effect untuk Floating AI Button */
+    .gooey-wrap { filter: url('#gooey'); }
+    .bubble-btn { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bubble-btn:hover { transform: scale(1.08); }
+
+    /* Sine Wave Text Animation (ringan & halus) */
+    .wave-char {
+      display: inline-block;
+      animation: sineWave 2.4s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * 60ms);
     }
-    .sifa-wordmark:hover {
-      letter-spacing: 0.32em;
-      color: #4f46e5;
+    @keyframes sineWave {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
-    /* Scrollbar */
+    /* Scrollbar & Utilitas */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
@@ -238,65 +143,71 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Respect Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
-  <!-- BRANDED LOADER SCREEN -->
+  <!-- SVG Filter untuk Efek Gooey -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+      <filter id="gooey">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+        <feColorMatrix in="blur" mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- BRANDED SPLASH SCREEN -->
   <div id="splashScreen">
-    <div class="splash-logo flex flex-col items-center gap-3 px-6 text-center">
-      <div class="w-20 h-20 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-2xl overflow-hidden">
-        <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg"
-             alt="Logo SAKUDAY"
-             class="w-full h-full object-cover rounded-xl"
-             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-        <span class="hidden text-brand-700 text-3xl font-extrabold">S</span>
+    <div class="text-center splash-logo px-6">
+      <div class="w-20 h-20 mx-auto rounded-3xl overflow-hidden border-2 border-white/40 shadow-2xl bg-white/10 mb-4 flex items-center justify-center">
+        <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg" alt="SAKUDAY"
+          class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden text-3xl font-extrabold text-white">S</span>
       </div>
-      <div class="text-2xl font-extrabold tracking-tight">SAKUDAY</div>
-      <p id="loaderStatusText" class="text-indigo-100 text-xs font-medium tracking-wide">Menyiapkan SAKUDAY...</p>
-      <div id="loaderProgressBar" class="loader-bar mt-1"><div class="loader-bar-fill"></div></div>
-      <button id="loaderRetryBtn" onclick="retryInitialLoad()" class="hidden mt-2 px-4 py-2 rounded-xl bg-white text-brand-700 text-xs font-bold shadow-lg tap-btn">
-        Coba Lagi
-      </button>
+      <h1 class="text-2xl font-extrabold tracking-tight">SAKUDAY</h1>
+      <p class="text-xs text-indigo-100 mt-1">Menyiapkan Harimu...</p>
+      <div class="w-32 h-1 bg-white/20 rounded-full mx-auto mt-4 overflow-hidden">
+        <div class="h-full bg-white rounded-full animate-pulse w-2/3"></div>
+      </div>
     </div>
   </div>
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70">
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 p-0.5 flex items-center justify-center shadow-sm overflow-hidden border border-slate-200/70 dark:border-slate-700">
-          <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg"
-               alt="SAKUDAY"
-               class="w-full h-full object-cover rounded-[10px]"
-               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-          <span class="hidden text-brand-600 font-extrabold text-sm">S</span>
+        <div class="w-9 h-9 rounded-xl overflow-hidden bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center text-white font-extrabold shadow-sm shrink-0">
+          <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg" alt="Logo"
+            class="w-full h-full object-cover" onerror="this.style.display='none';this.parentElement.textContent='S';">
         </div>
         <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none text-slate-900 dark:text-white scramble-text" data-text="SAKUDAY">SAKUDAY</h1>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">SAKUDAY</h1>
           <p id="syncStatusText" class="text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1 mt-0.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> Mode Lokal (Siap API)
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> Menghubungkan...
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="headerTimerBadge" onclick="switchTab('schedule'); switchSubTab('schedule','tab-timer')" class="hidden tap-btn items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800">
+        <button id="headerTimerBadge" onclick="switchTab('schedule')" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800">
           <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
           <span id="headerTimerTime">00:00</span>
         </button>
 
-        <button onclick="syncAllData()" title="Sinkronisasi Data" class="tap-btn p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+        <button onclick="syncAllData()" title="Sinkronisasi Data" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
           <i data-lucide="refresh-cw" id="syncIcon" class="w-4 h-4"></i>
         </button>
-        <button onclick="toggleDarkMode()" title="Ganti Tema" class="tap-btn p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+        <button onclick="toggleDarkMode()" title="Ganti Tema" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
           <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
         </button>
       </div>
@@ -304,20 +215,16 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-5xl w-full mx-auto px-4 pt-5 pb-8 flex-1">
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-8">
 
-    <!-- =================================================================== -->
-    <!-- FITUR 1: DASHBOARD HARI INI                                         -->
-    <!-- =================================================================== -->
+    <!-- 1. DASHBOARD HARI INI -->
     <section id="view-dashboard" class="view-section space-y-5">
-      <div class="gsap-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-indigo-600 to-violet-700 text-white p-6 shadow-lg">
+      <div class="gsap-card relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-indigo-600 to-violet-700 text-white p-6 shadow-lg">
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p id="greetingDate" class="text-indigo-100 text-xs sm:text-sm font-medium mb-1">Memuat tanggal...</p>
             <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Pagi!</h2>
-            <p class="text-indigo-100 text-xs sm:text-sm mt-1.5 font-medium split-reveal">
-              <span id="textMorphTarget" class="morph-wrap">Atur Keuanganmu.</span>
-            </p>
+            <p id="heroMorphText" class="text-indigo-100/90 text-xs sm:text-sm mt-1 font-medium">Atur Keuanganmu. Kelola Harimu.</p>
           </div>
           <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
             <div class="text-[11px] uppercase tracking-wider text-indigo-100 font-semibold">Waktu WIB</div>
@@ -357,23 +264,6 @@
         </div>
       </div>
 
-      <!-- Quick Prompt SIFA AI Banner -->
-      <div class="gsap-card bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-indigo-950/50 dark:to-violet-950/40 rounded-2xl p-4 border border-indigo-200/70 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <div class="text-xs font-extrabold text-slate-900 dark:text-white">SIFA AI Finance Assistant</div>
-            <div class="text-[11px] text-slate-600 dark:text-slate-300">Catat jajan atau minta rekap mingguan cukup lewat chat bahasa Indonesia!</div>
-          </div>
-        </div>
-        <button onclick="openChatDrawer()" class="tap-btn px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">
-          Chat SIFA
-        </button>
-      </div>
-
-      <!-- Grid Konten Dashboard -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
@@ -386,7 +276,7 @@
         <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4 text-emerald-500"></i> Tugas Belum Selesai</h3>
-            <button onclick="switchTab('schedule'); switchSubTab('schedule','tab-todo')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Kelola</button>
+            <button onclick="switchTab('schedule')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Kelola</button>
           </div>
           <div id="dashTaskList" class="space-y-2.5"></div>
         </div>
@@ -408,7 +298,7 @@
             <div id="dashReminderList" class="space-y-2"></div>
           </div>
           <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
-            <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">Ringkasan Aktivitas Timer Hari Ini</h4>
+            <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">Aktivitas Timer Hari Ini</h4>
             <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
               <span class="text-xs font-medium flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4 text-brand-500"></i> Total Durasi Fokus</span>
               <span id="dashTimerToday" class="text-sm font-extrabold text-brand-600 dark:text-brand-400">0 mnt</span>
@@ -418,20 +308,18 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- FITUR 2: DOMPET & TARGET NABUNG                                     -->
-    <!-- =================================================================== -->
+    <!-- 2. DOMPET & TARGET NABUNG -->
     <section id="view-wallet" class="view-section hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold">Dompet & Target Nabung</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Terintegrasi langsung dengan SIFA AI Finance Assistant.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Catat pemasukan, pengeluaran, anggaran, dan impian tabunganmu.</p>
         </div>
         <div class="flex gap-2">
-          <button onclick="openTransactionModal('income')" class="tap-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+          <button onclick="openTransactionModal('income')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
             <i data-lucide="plus" class="w-4 h-4"></i> Pemasukan
           </button>
-          <button onclick="openTransactionModal('expense')" class="tap-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+          <button onclick="openTransactionModal('expense')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
             <i data-lucide="minus" class="w-4 h-4"></i> Pengeluaran
           </button>
         </div>
@@ -447,17 +335,18 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="font-bold text-sm">Grafik Arus Kas</h3>
             <div class="flex items-center gap-2">
-              <select id="walletChartPeriod" onchange="renderWalletChart()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <select id="walletChartPeriod" onchange="renderWalletChart()" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <option value="all">Semua</option>
-                <option value="daily">Harian</option>
-                <option value="weekly">Mingguan</option>
-                <option value="monthly" selected>Bulanan</option>
+                <option value="daily">Hari Ini</option>
+                <option value="weekly">Minggu Ini</option>
+                <option value="monthly" selected>Bulan Ini</option>
               </select>
               <span id="walletTotalBalance" class="text-xs font-extrabold text-brand-600 dark:text-brand-400">Saldo: Rp 0</span>
             </div>
           </div>
           <div class="h-52 relative"><canvas id="walletChart"></canvas></div>
         </div>
+
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
           <div>
             <h3 class="font-bold text-sm mb-3">Anggaran Bulanan</h3>
@@ -466,12 +355,12 @@
               <span id="budgetUsedLabel" class="font-bold">Rp 0 / Rp 0</span>
             </div>
             <div class="w-full bg-slate-100 dark:bg-slate-800 h-3 rounded-full overflow-hidden">
-              <div id="budgetBar" class="h-full bg-brand-600 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+              <div id="budgetBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
           <div class="flex gap-2">
-            <input type="number" id="monthlyBudgetInput" placeholder="Atur batas anggaran" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <button onclick="saveMonthlyBudget()" class="tap-btn px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0">Simpan</button>
+            <input type="number" id="monthlyBudgetInput" placeholder="Atur batas anggaran" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <button onclick="saveMonthlyBudget()" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0">Simpan</button>
           </div>
         </div>
       </div>
@@ -479,7 +368,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="piggy-bank" class="w-4 h-4 text-pink-500"></i> Target Menabung</h3>
-          <button onclick="openSavingModal()" class="tap-btn px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-xs font-bold">+ Target Baru</button>
+          <button onclick="openSavingModal()" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-xs font-bold hover:bg-brand-100 transition">+ Target Baru</button>
         </div>
         <div id="savingsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </div>
@@ -499,24 +388,23 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- FITUR 3: JADWAL + TO-DO + TIMER                                     -->
-    <!-- =================================================================== -->
+    <!-- 3. JADWAL + TO-DO + TIMER -->
     <section id="view-schedule" class="view-section hidden space-y-5">
       <div>
         <h2 class="text-xl font-extrabold">Jadwal, To-Do & Timer</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">Atur kegiatan mingguan, selesaikan tugas prioritas, dan ukur fokusmu.</p>
       </div>
+
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="switchSubTab('schedule', 'tab-sch')" id="btn-tab-sch" class="tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shrink-0">Jadwal Kegiatan</button>
-        <button onclick="switchSubTab('schedule', 'tab-todo')" id="btn-tab-todo" class="tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">To-Do List</button>
-        <button onclick="switchSubTab('schedule', 'tab-timer')" id="btn-tab-timer" class="tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Timer Fokus</button>
+        <button onclick="switchSubTab('schedule', 'tab-sch')" id="btn-tab-sch" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shrink-0">Jadwal Kegiatan</button>
+        <button onclick="switchSubTab('schedule', 'tab-todo')" id="btn-tab-todo" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">To-Do List</button>
+        <button onclick="switchSubTab('schedule', 'tab-timer')" id="btn-tab-timer" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Timer Fokus</button>
       </div>
 
       <div id="tab-sch" class="space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-sm">Daftar Jadwal (Senin - Minggu)</h3>
-          <button onclick="openScheduleModal()" class="tap-btn px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5">
+          <button onclick="openScheduleModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="plus" class="w-4 h-4"></i> Kegiatan
           </button>
         </div>
@@ -530,15 +418,15 @@
             <span id="todoProgressText" class="font-bold text-brand-600">0%</span>
           </div>
           <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-            <div id="todoProgressBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            <div id="todoProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex gap-2">
             <select id="todoStatusFilter" onchange="renderTodos()" class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               <option value="ALL">Semua Status</option>
               <option value="PENDING">Belum Selesai</option>
-              <option value="IN_PROGRESS">Sedang Dikerjakan</option>
               <option value="DONE">Selesai</option>
             </select>
             <select id="todoPriorityFilter" onchange="renderTodos()" class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
@@ -548,7 +436,7 @@
               <option value="Rendah">Rendah</option>
             </select>
           </div>
-          <button onclick="openTodoModal()" class="tap-btn px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5">
+          <button onclick="openTodoModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="plus" class="w-4 h-4"></i> Tugas Baru
           </button>
         </div>
@@ -556,29 +444,33 @@
       </div>
 
       <div id="tab-timer" class="hidden space-y-5">
-        <div id="timerCard" class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
           <div class="flex flex-wrap justify-center gap-2 mb-6">
-            <button onclick="setTimerPreset('Belajar', 25)" class="tap-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400">Belajar (25m)</button>
-            <button onclick="setTimerPreset('Gym', 45)" class="tap-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">Gym (45m)</button>
-            <button onclick="setTimerPreset('Kerja', 50)" class="tap-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">Kerja (50m)</button>
+            <button onclick="setTimerPreset('Belajar', 25)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400">Belajar (25m)</button>
+            <button onclick="setTimerPreset('Gym', 45)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">Gym (45m)</button>
+            <button onclick="setTimerPreset('Kerja', 50)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">Kerja (50m)</button>
           </div>
+
           <div class="flex items-center justify-center gap-2 mb-4 max-w-xs mx-auto">
-            <input type="text" id="timerActivityName" value="Belajar" class="w-2/3 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-center">
-            <input type="number" id="timerMinutesInput" value="25" min="1" max="240" class="w-1/3 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-center">
+            <input type="text" id="timerActivityName" value="Belajar" class="w-2/3 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-center" placeholder="Nama aktivitas">
+            <input type="number" id="timerMinutesInput" value="25" min="1" max="240" class="w-1/3 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-center" placeholder="Menit">
           </div>
-          <div id="timerDisplay" class="text-6xl sm:text-7xl font-mono font-extrabold tracking-tight my-6">25:00</div>
+
+          <div id="timerDisplay" class="text-6xl sm:text-7xl font-mono font-extrabold tracking-tight text-slate-900 dark:text-white my-6">25:00</div>
+
           <div class="flex justify-center gap-3">
-            <button id="timerStartBtn" onclick="startOrResumeTimer()" class="tap-btn px-6 py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold flex items-center gap-2 shadow-md">
+            <button id="timerStartBtn" onclick="startOrResumeTimer()" class="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold flex items-center gap-2 shadow-md">
               <i data-lucide="play" class="w-4 h-4"></i> Mulai
             </button>
-            <button id="timerPauseBtn" onclick="pauseTimer()" class="hidden tap-btn px-6 py-3 rounded-2xl bg-amber-500 text-white text-sm font-bold flex items-center gap-2 shadow-md">
+            <button id="timerPauseBtn" onclick="pauseTimer()" class="hidden px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold flex items-center gap-2 shadow-md">
               <i data-lucide="pause" class="w-4 h-4"></i> Jeda
             </button>
-            <button onclick="resetTimer()" class="tap-btn px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold flex items-center gap-2">
+            <button onclick="resetTimer()" class="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold flex items-center gap-2">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
             </button>
           </div>
         </div>
+
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <h3 class="font-bold text-sm mb-3">Riwayat Sesi Timer</h3>
           <div id="timerHistoryList" class="space-y-2"></div>
@@ -586,19 +478,18 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- FITUR 4: TARGET & PROGRESS                                          -->
-    <!-- =================================================================== -->
+    <!-- 4. TARGET & PROGRESS -->
     <section id="view-goals" class="view-section hidden space-y-5">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-xl font-extrabold">Target & Progress</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">Pantau pencapaian keuangan, gym, belajar, freelance & kebiasaan.</p>
         </div>
-        <button onclick="openGoalModal()" class="tap-btn px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <button onclick="openGoalModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
           <i data-lucide="plus" class="w-4 h-4"></i> Target
         </button>
       </div>
+
       <div class="grid grid-cols-3 gap-3">
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center">
           <div id="goalCountAll" class="text-xl font-extrabold text-brand-600">0</div>
@@ -613,12 +504,11 @@
           <div class="text-[11px] text-slate-500 font-medium">Terlambat</div>
         </div>
       </div>
+
       <div id="goalsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- FITUR 5: LAPORAN + PENGINGAT                                        -->
-    <!-- =================================================================== -->
+    <!-- 5. LAPORAN + PENGINGAT -->
     <section id="view-reports" class="view-section hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -630,12 +520,14 @@
             <option value="daily">Laporan Harian</option>
             <option value="weekly">Laporan Mingguan</option>
             <option value="monthly" selected>Laporan Bulanan</option>
+            <option value="yearly">Laporan Tahunan</option>
           </select>
-          <button onclick="exportReportCSV()" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
+          <button onclick="exportReportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i> CSV
           </button>
         </div>
       </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
           <div class="text-[11px] text-slate-500 font-medium">Pemasukan</div>
@@ -656,144 +548,116 @@
       </div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i> Pusat Pengingat</h3>
           <div class="flex gap-2">
-            <button onclick="requestNotifPermission()" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Izin Notifikasi</button>
-            <button onclick="openReminderModal()" class="tap-btn px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Pengingat</button>
+            <button onclick="requestNotifPermission()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Izin Notifikasi</button>
+            <button onclick="openReminderModal()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Pengingat</button>
           </div>
         </div>
         <div id="reminderList" class="space-y-2.5"></div>
       </div>
     </section>
 
+    <!-- BRANDING FOOTER SIFA -->
+    <footer class="mt-10 pt-6 pb-8 text-center">
+      <div class="inline-flex flex-col items-center gap-1">
+        <span class="text-xs font-extrabold tracking-[0.28em] text-slate-400 dark:text-slate-500 hover:tracking-[0.36em] transition-all duration-300">SIFA</span>
+        <span class="text-[10px] text-slate-400">SAKUDAY Personal Life Management</span>
+      </div>
+    </footer>
   </main>
 
-  <!-- FOOTER BRANDING SIFA -->
-  <footer class="max-w-5xl w-full mx-auto px-4 pt-8 pb-24 text-center border-t border-slate-200/60 dark:border-slate-800/60">
-    <div class="sifa-wordmark text-sm font-extrabold text-slate-700 dark:text-slate-300 uppercase cursor-default select-none">SIFA</div>
-    <p class="text-[11px] text-slate-400 mt-1">Powered by SIFA • SAKUDAY Personal Life Management</p>
-  </footer>
-
-  <!-- SVG FILTER GOOEY -->
-  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
-    <defs>
-      <filter id="gooey">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="gooey" />
-        <feComposite in="SourceGraphic" in2="gooey" operator="atop" />
-      </filter>
-    </defs>
-  </svg>
-
-  <!-- FLOATING GOOEY CHATBOT BUTTON (SIFA AI) -->
-  <div class="fixed bottom-28 right-4 z-40 gooey-wrap">
-    <span class="gooey-bubble gooey-bubble-1 absolute inset-0 m-auto w-8 h-8 rounded-full bg-brand-500/80 pointer-events-none"></span>
-    <span class="gooey-bubble gooey-bubble-2 absolute inset-0 m-auto w-7 h-7 rounded-full bg-violet-500/80 pointer-events-none"></span>
-    <span class="gooey-bubble gooey-bubble-3 absolute inset-0 m-auto w-6 h-6 rounded-full bg-indigo-400/80 pointer-events-none"></span>
-    <button onclick="openChatDrawer()" title="SIFA AI Finance Assistant" aria-label="Buka SIFA AI" class="tap-btn relative w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-xl flex items-center justify-center border-2 border-white/80 dark:border-slate-800">
+  <!-- FLOATING SIFA AI FINANCE ASSISTANT BUTTON (Gooey Effect) -->
+  <div class="fixed bottom-24 right-4 z-40 gooey-wrap">
+    <button onclick="toggleChatPanel()" title="SIFA AI Finance Assistant"
+      class="bubble-btn w-13 h-13 p-3.5 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-xl flex items-center justify-center border-2 border-white/60 dark:border-slate-800">
       <i data-lucide="sparkles" class="w-6 h-6"></i>
     </button>
   </div>
 
-  <!-- CURVED CUTOUT / CONCAVE FLOATING BOTTOM BAR -->
-  <nav class="fixed left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg" style="bottom: calc(14px + env(safe-area-inset-bottom, 0px));">
-    <div class="relative flex items-center justify-center">
-      <!-- Floating Center Button (Di Atas Cekungan) -->
-      <button onclick="switchTab('dashboard')" id="nav-dashboard" aria-label="Dashboard Hari Ini" class="nav-btn tap-btn absolute -top-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center group">
+  <!-- CHAT PANEL: SIFA AI FINANCE ASSISTANT -->
+  <div id="sifaChatPanel" data-lenis-prevent
+    class="hidden fixed bottom-24 right-4 z-50 w-[92vw] max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden" style="height: 470px;">
+    <div class="bg-gradient-to-r from-brand-600 to-violet-600 text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center"><i data-lucide="bot" class="w-4 h-4"></i></div>
+        <div>
+          <div class="text-xs font-extrabold leading-none">SIFA AI Finance</div>
+          <div class="text-[10px] text-indigo-100 mt-0.5">Asisten Keuangan • Mode Lokal</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="clearChat()" title="Hapus Chat" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        <button onclick="toggleChatPanel()" title="Tutup" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+
+    <div id="sifaChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs bg-slate-50/70 dark:bg-slate-950/50" data-lenis-prevent></div>
+
+    <div class="px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <button onclick="sendQuickChat('Rekap hari ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Rekap hari ini</button>
+      <button onclick="sendQuickChat('Rekap minggu ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Minggu ini</button>
+      <button onclick="sendQuickChat('Rekap bulan ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Bulan ini</button>
+    </div>
+
+    <form onsubmit="handleChatSubmit(event)" class="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2">
+      <input id="sifaChatInput" type="text" placeholder="Contoh: jajan bakso 15rb & es teh 5k" autocomplete="off"
+        class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- CURVED CUTOUT GLASSMORPHISM BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg">
+    <div class="glass-bar rounded-3xl px-2 py-2 flex items-center justify-around relative">
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-1">Dompet</span>
+      </button>
+
+      <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
+        <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-1">Jadwal</span>
+      </button>
+
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn -mt-7 flex flex-col items-center justify-center group transition">
         <div class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 via-indigo-600 to-violet-700 text-white flex items-center justify-center center-fab-shadow border-4 border-white dark:border-slate-900 group-hover:scale-105 transition">
           <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         </div>
+        <span class="text-[10px] font-bold mt-1 text-brand-600 dark:text-brand-400">Hari Ini</span>
       </button>
 
-      <!-- Bar Kaca Dengan Cekungan (Cutout) -->
-      <div class="curved-nav-shell w-full rounded-3xl px-2 py-2.5 flex items-center justify-around relative z-10">
-        <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
-          <i data-lucide="wallet" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold mt-1">Dompet</span>
-        </button>
+      <button onclick="switchTab('goals')" id="nav-goals" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
+        <i data-lucide="target" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-1">Target</span>
+      </button>
 
-        <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
-          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold mt-1">Jadwal</span>
-        </button>
-
-        <!-- Spacer untuk area cekungan tengah -->
-        <div class="w-16 flex flex-col items-center justify-end pt-5 pointer-events-none">
-          <span class="text-[10px] font-bold text-brand-600 dark:text-brand-400">Hari Ini</span>
-        </div>
-
-        <button onclick="switchTab('goals')" id="nav-goals" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
-          <i data-lucide="target" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold mt-1">Target</span>
-        </button>
-
-        <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
-          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold mt-1">Laporan</span>
-        </button>
-      </div>
+      <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-1">Laporan</span>
+      </button>
     </div>
   </nav>
 
-  <!-- =================================================================== -->
-  <!-- DRAWER: SIFA AI FINANCE ASSISTANT                                   -->
-  <!-- =================================================================== -->
-  <div id="chatDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md h-[88vh] sm:h-[640px] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
-      <!-- Header Chat -->
-      <div class="px-4 py-3.5 bg-gradient-to-r from-brand-600 to-violet-600 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"><i data-lucide="bot" class="w-5 h-5"></i></div>
-          <div>
-            <div class="text-sm font-extrabold leading-tight">SIFA AI Finance</div>
-            <div class="text-[10px] text-indigo-100">Asisten Keuangan • Rule-Based NLP Lokal</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1">
-          <button onclick="clearChatHistory()" title="Hapus percakapan" class="p-2 rounded-xl hover:bg-white/15"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          <button onclick="closeChatDrawer()" title="Tutup" class="p-2 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-      </div>
-
-      <!-- Area Pesan -->
-      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-slate-950/60" data-lenis-prevent></div>
-
-      <!-- Suggestion Chips -->
-      <div class="px-3 py-2 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <button onclick="sendQuickPrompt('Rekap pengeluaran hari ini')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-300 text-[10px] font-bold shrink-0">Rekap hari ini</button>
-        <button onclick="sendQuickPrompt('Buatkan rekap minggu ini')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-300 text-[10px] font-bold shrink-0">Rekap minggu ini</button>
-        <button onclick="sendQuickPrompt('Rekap keuangan bulan ini')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-300 text-[10px] font-bold shrink-0">Rekap bulan ini</button>
-        <button onclick="sendQuickPrompt('Laporan keuangan tahun ini')" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-300 text-[10px] font-bold shrink-0">Rekap tahun ini</button>
-        <button onclick="sendQuickPrompt('Berapa total tabungan saya?')" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">Total tabungan</button>
-      </div>
-
-      <!-- Input Chat -->
-      <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200/70 dark:border-slate-800 flex items-center gap-2 shrink-0">
-        <input id="chatInput" type="text" autocomplete="off" placeholder="Ketik: jajan bakso 15rb dan es teh 5rb..." class="flex-1 px-3.5 py-2.5 rounded-2xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
-        <button type="submit" class="tap-btn w-10 h-10 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shrink-0">
-          <i data-lucide="send" class="w-4 h-4"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- MODAL UNIVERSAL -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="modalBox" class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto" data-lenis-prevent>
+    <div id="modalBox" data-lenis-prevent class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modalTitle" class="text-base font-extrabold">Form</h3>
-        <button onclick="closeModal()" class="tap-btn p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="modalBody"></div>
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div id="toastContainer" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    // ---------- STATE UTAMA ----------
+    // ---------- STATE ----------
     let state = {
       transactions: [],
       savings: [],
@@ -805,15 +669,10 @@
       settings: { monthlyBudget: 3000000 }
     };
 
-    const isApiConfigured = API_URL && API_URL.startsWith('http');
+    const isApiConfigured = SCRIPT_URL && SCRIPT_URL.startsWith('http') && !SCRIPT_URL.includes('TEMPEL');
     let walletChartInstance = null;
-    let isSubmitting = false;
-    let lastTriggeredReminderMinute = '';
     let lenisInstance = null;
-
-    // Chat State
-    let chatHistory = [];
-    let pendingTransactions = null; // Menyimpan transaksi yang menunggu konfirmasi
+    let pendingChatTxs = null;
 
     let timerState = {
       running: false,
@@ -840,31 +699,18 @@
       return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
     }
 
-    function animateValue(el, targetValue, isCurrency = true, duration = 420) {
-      if (!el) return;
-      const startTime = performance.now();
-      function step(now) {
-        const p = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const cur = Math.round(targetValue * eased);
-        el.textContent = isCurrency ? formatRupiah(cur) : cur;
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function celebrateGoal() {
-      if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
-    }
-
-    function getWIBDateObj() {
-      const str = new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' });
-      return new Date(str);
-    }
-
-    function getTodayISO(offsetDays = 0) {
-      const d = getWIBDateObj();
-      d.setDate(d.getDate() + offsetDays);
+    function normalizeDateStr(val) {
+      if (!val) return '';
+      const s = String(val);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      if (s.includes('T')) return s.slice(0, 10);
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s;
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
@@ -875,108 +721,82 @@
     }
 
     function showToast(msg, type = 'success') {
-      const c = document.getElementById('toastContainer');
+      const container = document.getElementById('toastContainer');
       const div = document.createElement('div');
-      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900' };
-      div.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold pointer-events-auto transition-all duration-300`;
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+      };
+      div.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
       div.textContent = msg;
-      c.appendChild(div);
-      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 300); }, 3000);
+      container.appendChild(div);
+      if (window.Motion && typeof window.Motion.animate === 'function') {
+        window.Motion.animate(div, { opacity: [0, 1], x: [16, 0] }, { duration: 0.22 });
+      }
+      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 250); }, 2800);
     }
 
     function openModal(title, htmlContent) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').innerHTML = htmlContent;
       document.getElementById('modalOverlay').classList.remove('hidden');
+      const box = document.getElementById('modalBox');
+      if (window.Motion && typeof window.Motion.animate === 'function') {
+        window.Motion.animate(box, { opacity: [0, 1], y: [18, 0] }, { duration: 0.22 });
+      }
       lucide.createIcons();
     }
 
-    function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
 
     function confirmAction(message, onConfirm) {
       openModal('Konfirmasi', `
         <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">${escapeHTML(message)}</p>
         <div class="flex gap-2 justify-end">
-          <button onclick="closeModal()" class="tap-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Batal</button>
-          <button id="btnConfirmOk" class="tap-btn px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Lanjutkan</button>
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Batal</button>
+          <button id="btnConfirmOk" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Lanjutkan</button>
         </div>
       `);
       document.getElementById('btnConfirmOk').onclick = () => { closeModal(); onConfirm(); };
     }
 
-    // ---------- TEXT MORPH ----------
-    const morphPhrases = ['Atur Keuanganmu.', 'Kelola Harimu.', 'Capai Targetmu.', 'Wujudkan Rencanamu.'];
-    let morphIdx = 0;
-    function startTextMorph() {
-      const el = document.getElementById('textMorphTarget');
-      if (!el) return;
-      setInterval(() => {
-        el.classList.add('morphing');
-        setTimeout(() => {
-          morphIdx = (morphIdx + 1) % morphPhrases.length;
-          el.textContent = morphPhrases[morphIdx];
-          el.classList.remove('morphing');
-        }, 360);
-      }, 2800);
-    }
-
-    // ---------- ADVANCED TEXT ANIMATIONS (SINE WAVE, SPLIT REVEAL, SCRAMBLE) ----------
-    function applySineWave(el, text) {
-      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        if (el) el.textContent = text;
-        return;
-      }
-      el.innerHTML = Array.from(text).map((ch, idx) =>
-        ch === ' ' ? ' ' : `<span class="sine-char" style="--i:${idx}">${escapeHTML(ch)}</span>`
-      ).join('');
-    }
-
+    // ---------- TEXT SCRAMBLE & MORPH ----------
     function applyTextScramble(el) {
-      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const target = el.getAttribute('data-text') || el.textContent;
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      if (!el) return;
+      const target = el.getAttribute('data-text') || el.textContent.trim();
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
       let frame = 0;
-      const total = target.length * 3;
-      const iv = setInterval(() => {
-        el.textContent = target.split('').map((c, idx) => {
-          if (c === ' ') return ' ';
-          return idx < Math.floor(frame / 3) ? c : chars[Math.floor(Math.random() * chars.length)];
-        }).join('');
+      const total = 10;
+      const timer = setInterval(() => {
         frame++;
-        if (frame > total) {
+        if (frame >= total) {
           el.textContent = target;
-          clearInterval(iv);
+          clearInterval(timer);
+          return;
         }
+        el.textContent = target.split('').map((c, i) => {
+          if (c === ' ') return ' ';
+          return i < (frame / total) * target.length ? c : chars[Math.floor(Math.random() * chars.length)];
+        }).join('');
       }, 28);
     }
 
-    function initSplitRevealObserver() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const targets = document.querySelectorAll('.split-reveal');
-      const obs = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('split-reveal-active');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.2 });
-      targets.forEach(t => obs.observe(t));
-    }
-
-    // ---------- LENIS + GSAP ----------
-    function initMotionStack() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (typeof Lenis === 'function' && !lenisInstance) {
-        lenisInstance = new Lenis({ duration: 1.0, smoothWheel: true, prevent: node => node.hasAttribute && node.hasAttribute('data-lenis-prevent') });
-        function raf(time) { lenisInstance.raf(time); requestAnimationFrame(raf); }
-        requestAnimationFrame(raf);
-      }
-      if (typeof gsap === 'object') {
-        if (typeof ScrollTrigger === 'object') gsap.registerPlugin(ScrollTrigger);
-        gsap.fromTo('.gsap-reveal', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity' });
-        gsap.fromTo('.gsap-card', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' });
-      }
+    const morphPhrases = ['Atur Keuanganmu.', 'Kelola Harimu.', 'Capai Targetmu.', 'Wujudkan Rencanamu.'];
+    let morphIdx = 0;
+    function startHeroMorph() {
+      const el = document.getElementById('heroMorphText');
+      if (!el) return;
+      setInterval(() => {
+        morphIdx = (morphIdx + 1) % morphPhrases.length;
+        el.style.opacity = '0';
+        setTimeout(() => {
+          el.textContent = morphPhrases[morphIdx];
+          el.style.opacity = '1';
+        }, 200);
+      }, 3200);
     }
 
     // ---------- DARK MODE ----------
@@ -996,20 +816,22 @@
       const activeSection = document.getElementById(`view-${tabName}`);
       activeSection.classList.remove('hidden');
 
-      // Re-trigger animasi 1.2 - 1.5 detik pada setiap kartu & heading saat menu dibuka
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const animTargets = activeSection.querySelectorAll('.gsap-reveal, .gsap-card, .bg-white, .bg-gradient-to-br, .bg-gradient-to-r');
+        const animTargets = activeSection.querySelectorAll('.gsap-card, .bg-white, .bg-gradient-to-br');
         animTargets.forEach((el, idx) => {
           el.classList.remove('menu-enter-card');
-          void el.offsetWidth; // Force reflow agar animasi selalu terulang mulus
-          el.style.setProperty('--card-idx', Math.min(idx, 6));
+          void el.offsetWidth;
+          el.style.setProperty('--card-idx', Math.min(idx, 5));
           el.classList.add('menu-enter-card');
         });
-        const heading = activeSection.querySelector('h2');
-        if (heading && !heading.getAttribute('data-text')) {
-          heading.setAttribute('data-text', heading.textContent.trim());
+        if (window.Motion && typeof window.Motion.animate === 'function') {
+          window.Motion.animate(activeSection, { opacity: [0.4, 1], y: [8, 0] }, { duration: 0.26, easing: 'ease-out' });
         }
-        if (heading && heading.id !== 'greetingText') applyTextScramble(heading);
+        const heading = activeSection.querySelector('h2');
+        if (heading && heading.id !== 'greetingText') {
+          if (!heading.getAttribute('data-text')) heading.setAttribute('data-text', heading.textContent.trim());
+          applyTextScramble(heading);
+        }
       }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1021,7 +843,11 @@
       if (activeBtn && tabName !== 'dashboard') {
         activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400');
         activeBtn.classList.add('text-brand-600', 'dark:text-brand-400', 'bg-brand-50', 'dark:bg-brand-950/50');
+        if (window.Motion && typeof window.Motion.animate === 'function') {
+          window.Motion.animate(activeBtn, { scale: [0.92, 1] }, { duration: 0.22 });
+        }
       }
+
       if (tabName === 'wallet') renderWalletChart();
       if (lenisInstance) lenisInstance.scrollTo(0);
       else window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1030,13 +856,13 @@
     function switchSubTab(section, subId) {
       ['tab-sch', 'tab-todo', 'tab-timer'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
-        document.getElementById(`btn-${id}`).className = 'tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0';
+        document.getElementById(`btn-${id}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0';
       });
       document.getElementById(subId).classList.remove('hidden');
-      document.getElementById(`btn-${subId}`).className = 'tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shrink-0';
+      document.getElementById(`btn-${subId}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shrink-0';
     }
 
-    // ---------- API & STORAGE ----------
+    // ---------- LOCAL STORAGE & API ----------
     function saveLocal() {
       localStorage.setItem('sakuday_data_v1', JSON.stringify(state));
     }
@@ -1045,24 +871,26 @@
       try {
         const raw = localStorage.getItem('sakuday_data_v1');
         if (raw) state = { ...state, ...JSON.parse(raw) };
-      } catch (e) {}
+      } catch (e) { console.error(e); }
     }
 
     async function apiCall(action, payload = {}, method = 'POST') {
       if (!isApiConfigured) return { status: 'local' };
       try {
         if (method === 'GET') {
-          const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`);
+          const res = await fetch(`${SCRIPT_URL}?action=${encodeURIComponent(action)}`, { method: 'GET' });
+          return await res.json();
+        } else {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, payload })
+          });
           return await res.json();
         }
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, payload })
-        });
-        return await res.json();
       } catch (err) {
-        showToast('Koneksi server gagal, data tersimpan lokal', 'error');
+        console.error('API Error:', err);
+        showToast('Koneksi server gagal, disimpan lokal', 'error');
         return { status: 'error', message: err.message };
       }
     }
@@ -1073,58 +901,43 @@
       if (isApiConfigured) {
         const res = await apiCall('getAll', {}, 'GET');
         if (res && res.status === 'success' && res.data) {
-          state = { ...state, ...res.data };
+          const d = res.data;
+          state.transactions = (d.transactions || []).map(t => ({ ...t, amount: Number(t.amount) || 0, date: normalizeDateStr(t.date) }));
+          state.savings = (d.savings || []).map(s => ({ ...s, target: Number(s.target) || 0, current: Number(s.current) || 0, deadline: normalizeDateStr(s.deadline) }));
+          state.schedules = (d.schedules || []).map(s => ({ ...s, date: normalizeDateStr(s.date) }));
+          state.tasks = (d.tasks || []).map(t => ({ ...t, deadline: normalizeDateStr(t.deadline), completed: t.completed === true || String(t.completed) === 'true' || t.status === 'DONE' }));
+          state.timerSessions = (d.timerSessions || []).map(s => ({ ...s, minutes: Number(s.minutes) || 0, date: normalizeDateStr(s.date) }));
+          state.goals = (d.goals || []).map(g => ({ ...g, currentValue: Number(g.currentValue) || 0, targetValue: Number(g.targetValue) || 1, deadline: normalizeDateStr(g.deadline) }));
+          state.reminders = (d.reminders || []).map(r => ({ ...r, active: r.active === true || String(r.active) === 'true' }));
+          if (d.settings) state.settings = { ...state.settings, ...d.settings };
           saveLocal();
           document.getElementById('syncStatusText').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Terhubung Google Sheets`;
           showToast('Tersinkronisasi dengan Google Sheets');
         }
       } else {
         loadLocal();
-        showToast('Mode Lokal aktif (Tempel API_URL untuk sinkronisasi)', 'info');
+        document.getElementById('syncStatusText').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> Mode Lokal (Siap API)`;
       }
       renderAll();
       icon.classList.remove('animate-spin');
     }
 
-    // ---------- JAM WIB & PENGINGAT ----------
+    // ---------- JAM DIGITAL WIB ----------
     function updateClockWIB() {
       const now = new Date();
-      const wibTime = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }).replace(/\./g, ':');
-      const hour = Number(wibTime.split(':')[0] || now.getHours());
+      const wibTime = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false });
+      const hour = Number(wibTime.split('.')[0] || now.getHours());
       let greet = 'Selamat Malam';
       if (hour >= 4 && hour < 11) greet = 'Selamat Pagi';
       else if (hour >= 11 && hour < 15) greet = 'Selamat Siang';
       else if (hour >= 15 && hour < 18) greet = 'Selamat Sore';
 
-      const greetEl = document.getElementById('greetingText');
-      const fullGreet = `${greet}!`;
-      if (greetEl.getAttribute('data-current') !== fullGreet) {
-        greetEl.setAttribute('data-current', fullGreet);
-        applySineWave(greetEl, fullGreet);
-      }
-      document.getElementById('greetingDate').textContent = formatDateIndo(getWIBDateObj());
-      document.getElementById('liveClockWIB').textContent = wibTime;
-
-      const hm = wibTime.slice(0, 5);
-      if (hm !== lastTriggeredReminderMinute) {
-        lastTriggeredReminderMinute = hm;
-        checkActiveReminders(hm);
-      }
+      document.getElementById('greetingText').textContent = `${greet}!`;
+      document.getElementById('greetingDate').textContent = formatDateIndo(now);
+      document.getElementById('liveClockWIB').textContent = wibTime.replace(/\./g, ':');
     }
 
-    function checkActiveReminders(hm) {
-      state.reminders.forEach(r => {
-        if (r.active && r.time === hm) {
-          showToast(`Pengingat: ${r.title}`, 'info');
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('SAKUDAY Pengingat', { body: r.title });
-          }
-          if (r.repeat === 'Sekali') { r.active = false; saveLocal(); renderReminders(); }
-        }
-      });
-    }
-
-    // ---------- RENDER ----------
+    // ---------- RENDER ALL ----------
     function renderAll() {
       renderDashboard();
       renderWallet();
@@ -1139,51 +952,61 @@
 
     function renderDashboard() {
       const today = getTodayISO();
-      let incAll = 0, expAll = 0, incToday = 0, expToday = 0;
+      let incomeAll = 0, expenseAll = 0, incomeToday = 0, expenseToday = 0;
       state.transactions.forEach(t => {
         const amt = Number(t.amount) || 0;
-        if (t.type === 'income') { incAll += amt; if (t.date === today) incToday += amt; }
-        else { expAll += amt; if (t.date === today) expToday += amt; }
+        if (t.type === 'income') { incomeAll += amt; if (t.date === today) incomeToday += amt; }
+        else { expenseAll += amt; if (t.date === today) expenseToday += amt; }
       });
-      animateValue(document.getElementById('dashBalance'), incAll - expAll, true);
-      animateValue(document.getElementById('dashIncomeToday'), incToday, true);
-      animateValue(document.getElementById('dashExpenseToday'), expToday, true);
+      document.getElementById('dashBalance').textContent = formatRupiah(incomeAll - expenseAll);
+      document.getElementById('dashIncomeToday').textContent = formatRupiah(incomeToday);
+      document.getElementById('dashExpenseToday').textContent = formatRupiah(expenseToday);
 
-      const todaySch = state.schedules.filter(s => s.date === today || s.repeat === 'Harian').slice(0, 4);
+      const todaySch = state.schedules.filter(s => s.date === today).slice(0, 4);
       document.getElementById('dashScheduleList').innerHTML = todaySch.length ? todaySch.map(s => `
         <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-          <div><div class="text-xs font-bold">${escapeHTML(s.title)}</div><div class="text-[11px] text-slate-500">${escapeHTML(s.category)}</div></div>
+          <div>
+            <div class="text-xs font-bold">${escapeHTML(s.title)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHTML(s.category)}</div>
+          </div>
           <span class="text-xs font-mono font-bold text-brand-600 dark:text-brand-400">${escapeHTML(s.startTime)} - ${escapeHTML(s.endTime)}</span>
         </div>`).join('') : `<p class="text-xs text-slate-400 py-2">Belum ada jadwal untuk hari ini.</p>`;
 
-      const pendingTasks = state.tasks.filter(t => !t.completed && t.status !== 'DONE').slice(0, 4);
+      const pendingTasks = state.tasks.filter(t => !t.completed).slice(0, 4);
       document.getElementById('dashTaskList').innerHTML = pendingTasks.length ? pendingTasks.map(t => `
         <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-          <button onclick="toggleTask('${t.id}')" class="tap-btn w-5 h-5 rounded-lg border-2 border-slate-300 dark:border-slate-600 shrink-0"></button>
-          <div class="min-w-0 flex-1"><div class="text-xs font-semibold truncate">${escapeHTML(t.title)}</div><div class="text-[10px] text-slate-400">${escapeHTML(t.priority)} • ${escapeHTML(t.deadline || '-')}</div></div>
-        </div>`).join('') : `<p class="text-xs text-slate-400 py-2">Semua tugas sudah selesai!</p>`;
+          <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-lg border-2 border-slate-300 dark:border-slate-600 hover:border-emerald-500 shrink-0"></button>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-semibold truncate">${escapeHTML(t.title)}</div>
+            <div class="text-[10px] text-slate-400">Prioritas: ${escapeHTML(t.priority)} • ${escapeHTML(t.deadline || '-')}</div>
+          </div>
+        </div>`).join('') : `<p class="text-xs text-slate-400 py-2">Semua tugas sudah selesai 🎉</p>`;
 
       const activeGoals = state.goals.slice(0, 3);
       document.getElementById('dashGoalList').innerHTML = activeGoals.length ? activeGoals.map(g => {
         const pct = Math.min(100, Math.round((Number(g.currentValue) / (Number(g.targetValue) || 1)) * 100));
-        return `<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold">${escapeHTML(g.title)}</span><span class="font-bold text-brand-600">${pct}%</span></div><div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div></div></div>`;
+        return `<div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${escapeHTML(g.title)}</span><span class="font-bold text-brand-600">${pct}%</span></div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div></div>
+        </div>`;
       }).join('') : `<p class="text-xs text-slate-400 py-2">Belum ada target yang dibuat.</p>`;
 
       const activeRem = state.reminders.filter(r => r.active).slice(0, 3);
       document.getElementById('dashReminderList').innerHTML = activeRem.length ? activeRem.map(r => `
         <div class="flex items-center justify-between text-xs bg-rose-50/60 dark:bg-rose-950/30 p-2.5 rounded-xl border border-rose-100 dark:border-rose-900/50">
-          <span class="font-semibold">${escapeHTML(r.title)}</span><span class="font-mono font-bold text-rose-600 dark:text-rose-400">${escapeHTML(r.time)}</span>
+          <span class="font-semibold">${escapeHTML(r.title)}</span>
+          <span class="font-mono font-bold text-rose-600 dark:text-rose-400">${escapeHTML(r.time)}</span>
         </div>`).join('') : `<p class="text-xs text-slate-400">Tidak ada pengingat aktif.</p>`;
 
       const minsToday = state.timerSessions.filter(s => s.date === today).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
       document.getElementById('dashTimerToday').textContent = `${minsToday} mnt`;
     }
 
+    // ---------- DOMPET ----------
     function renderWallet() {
       const search = (document.getElementById('txSearch').value || '').toLowerCase();
       const catFilter = document.getElementById('txCategoryFilter').value;
       const dateFilter = document.getElementById('txDateFilter').value;
-
       const cats = [...new Set(state.transactions.map(t => t.category).filter(Boolean))];
       const sel = document.getElementById('txCategoryFilter');
       const prev = sel.value;
@@ -1197,21 +1020,21 @@
         if (t.type === 'income') totalIn += amt;
         else { totalOut += amt; if ((t.date || '').startsWith(currentMonth)) monthOut += amt; }
       });
-
       document.getElementById('walletTotalBalance').textContent = `Saldo: ${formatRupiah(totalIn - totalOut)}`;
+
       const budget = Number(state.settings.monthlyBudget) || 3000000;
       const pctBudget = Math.min(100, Math.round((monthOut / budget) * 100));
       document.getElementById('budgetUsedLabel').textContent = `${formatRupiah(monthOut)} / ${formatRupiah(budget)}`;
       const bBar = document.getElementById('budgetBar');
       bBar.style.width = `${pctBudget}%`;
-      bBar.className = `h-full rounded-full transition-all duration-700 ${pctBudget >= 100 ? 'bg-rose-600' : pctBudget >= 80 ? 'bg-amber-500' : 'bg-brand-600'}`;
+      bBar.className = `h-full rounded-full transition-all duration-500 ${pctBudget >= 100 ? 'bg-rose-600' : pctBudget >= 80 ? 'bg-amber-500' : 'bg-brand-600'}`;
 
       const alertBox = document.getElementById('budgetAlertBox');
       if (pctBudget >= 80) {
         alertBox.classList.remove('hidden');
         document.getElementById('budgetAlertText').textContent = pctBudget >= 100
           ? `Peringatan! Pengeluaran bulan ini melewati anggaran (${pctBudget}%).`
-          : `Perhatian! Pengeluaran bulan ini sudah mencapai ${pctBudget}% dari anggaran.`;
+          : `Perhatian! Pengeluaran bulan ini sudah ${pctBudget}% dari anggaran.`;
       } else alertBox.classList.add('hidden');
 
       const filtered = state.transactions.filter(t => {
@@ -1228,14 +1051,13 @@
               <i data-lucide="${t.type === 'income' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-xs font-bold truncate">${escapeHTML(t.note || t.category)} ${t.source === 'chatbot' ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-[9px] text-brand-600">SIFA</span>' : ''}</div>
+              <div class="text-xs font-bold truncate">${escapeHTML(t.note || t.category)}</div>
               <div class="text-[11px] text-slate-400">${escapeHTML(t.category)} • ${escapeHTML(t.date)}</div>
             </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-xs font-extrabold mr-1 ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${t.type === 'income' ? '+' : '-'}${formatRupiah(t.amount)}</span>
-            <button onclick="openTransactionModal('${t.type}', '${t.id}')" class="tap-btn p-1.5 text-slate-400 hover:text-brand-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-            <button onclick="deleteTransaction('${t.id}')" class="tap-btn p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${t.type === 'income' ? '+' : '-'}${formatRupiah(t.amount)}</span>
+            <button onclick="deleteTransaction('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
         </div>`).join('') : `<p class="text-xs text-slate-400 py-4 text-center">Belum ada transaksi yang sesuai.</p>`;
 
@@ -1243,20 +1065,22 @@
         const pct = Math.min(100, Math.round((Number(s.current) / (Number(s.target) || 1)) * 100));
         const isDone = Number(s.current) >= Number(s.target);
         const isLate = !isDone && s.deadline && s.deadline < getTodayISO();
-        return `
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
-            <div class="flex items-center justify-between mb-2"><div class="text-xs font-bold">${escapeHTML(s.name)}</div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span></div>
-            <div class="text-[11px] text-slate-500 mb-2">${formatRupiah(s.current)} / ${formatRupiah(s.target)} (${pct}%)</div>
-            <div class="w-full h-2 bg-white dark:bg-slate-900 rounded-full overflow-hidden mb-3"><div class="h-full bg-pink-500 rounded-full" style="width:${pct}%"></div></div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] text-slate-400">Deadline: ${escapeHTML(s.deadline || '-')}</span>
-              <div class="flex gap-1.5">
-                <button onclick="adjustSaving('${s.id}', 'add')" class="tap-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">+ Tambah</button>
-                <button onclick="adjustSaving('${s.id}', 'sub')" class="tap-btn px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[10px] font-bold">- Tarik</button>
-                <button onclick="deleteSaving('${s.id}')" class="tap-btn p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-              </div>
+        return `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-bold">${escapeHTML(s.name)}</div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mb-2">${formatRupiah(s.current)} / ${formatRupiah(s.target)} (${pct}%)</div>
+          <div class="w-full h-2 bg-white dark:bg-slate-900 rounded-full overflow-hidden mb-3"><div class="h-full bg-pink-500 rounded-full" style="width:${pct}%"></div></div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-400">Deadline: ${escapeHTML(s.deadline || '-')}</span>
+            <div class="flex gap-1.5">
+              <button onclick="adjustSaving('${s.id}', 'add')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">+ Tambah</button>
+              <button onclick="adjustSaving('${s.id}', 'sub')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[10px] font-bold">- Tarik</button>
+              <button onclick="deleteSaving('${s.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
-          </div>`;
+          </div>
+        </div>`;
       }).join('') : `<p class="text-xs text-slate-400 col-span-2 text-center py-4">Belum ada target tabungan.</p>`;
 
       renderWalletChart();
@@ -1268,65 +1092,68 @@
       const period = document.getElementById('walletChartPeriod') ? document.getElementById('walletChartPeriod').value : 'all';
       const today = getTodayISO();
       const month = today.slice(0, 7);
-      const inP = d => {
-        if (period === 'all') return true;
-        if (!d) return false;
-        if (period === 'daily') return d === today;
-        if (period === 'monthly') return d.startsWith(month);
-        const diff = (new Date(today) - new Date(d)) / 86400000;
-        return diff >= 0 && diff <= 7;
-      };
-      const totalIn = state.transactions.filter(t => t.type === 'income' && inP(t.date)).reduce((a, b) => a + Number(b.amount), 0);
-      const totalOut = state.transactions.filter(t => t.type === 'expense' && inP(t.date)).reduce((a, b) => a + Number(b.amount), 0);
+      const list = state.transactions.filter(t => {
+        if (period === 'daily') return t.date === today;
+        if (period === 'monthly') return (t.date || '').startsWith(month);
+        if (period === 'weekly') {
+          const diff = (new Date(today) - new Date(t.date)) / 86400000;
+          return diff >= 0 && diff <= 7;
+        }
+        return true;
+      });
+      const totalIn = list.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
+      const totalOut = list.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
       if (walletChartInstance) walletChartInstance.destroy();
       const isDark = document.documentElement.classList.contains('dark');
       walletChartInstance = new Chart(canvas, {
         type: 'bar',
-        data: { labels: ['Pemasukan', 'Pengeluaran'], datasets: [{ data: [totalIn, totalOut], backgroundColor: ['#10b981', '#f43f5e'], borderRadius: 12, barThickness: 52 }] },
+        data: { labels: ['Pemasukan', 'Pengeluaran'], datasets: [{ data: [totalIn, totalOut], backgroundColor: ['#10b981', '#f43f5e'], borderRadius: 12, barThickness: 48 }] },
         options: {
-          responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-          scales: { y: { ticks: { color: isDark ? '#94a3b8' : '#64748b' }, grid: { color: isDark ? '#1e293b' : '#f1f5f9' } }, x: { ticks: { color: isDark ? '#e2e8f0' : '#334155', font: { weight: 'bold' } }, grid: { display: false } } }
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { color: isDark ? '#94a3b8' : '#64748b' }, grid: { color: isDark ? '#1e293b' : '#f1f5f9' } },
+            x: { ticks: { color: isDark ? '#e2e8f0' : '#334155', font: { weight: 'bold' } }, grid: { display: false } }
+          }
         }
       });
     }
 
-    function openTransactionModal(type, editId = null) {
-      const existing = editId ? state.transactions.find(x => x.id === editId) : null;
-      openModal(existing ? 'Edit Transaksi' : (type === 'income' ? 'Tambah Pemasukan' : 'Tambah Pengeluaran'), `
-        <form onsubmit="submitTransaction(event, '${type}', '${editId || ''}')" class="space-y-3">
-          <input type="number" name="amount" required min="1" value="${existing ? existing.amount : ''}" placeholder="Nominal (Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="text" name="category" required value="${existing ? escapeHTML(existing.category) : ''}" placeholder="Kategori" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="text" name="note" value="${existing ? escapeHTML(existing.note) : ''}" placeholder="Catatan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="date" name="date" required value="${existing ? existing.date : getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">${existing ? 'Perbarui' : 'Simpan'}</button>
+    function openTransactionModal(type) {
+      openModal(type === 'income' ? 'Tambah Pemasukan' : 'Tambah Pengeluaran', `
+        <form onsubmit="submitTransaction(event, '${type}')" class="space-y-3">
+          <div><label class="text-xs font-semibold">Nominal (Rp)</label><input type="number" name="amount" required min="1" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+          <div><label class="text-xs font-semibold">Kategori</label><input type="text" name="category" required placeholder="${type === 'income' ? 'Gaji, Freelance, Bonus' : 'Makan, Transport, Tagihan'}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+          <div><label class="text-xs font-semibold">Catatan</label><input type="text" name="note" placeholder="Deskripsi singkat" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+          <div><label class="text-xs font-semibold">Tanggal</label><input type="date" name="date" required value="${getTodayISO()}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Transaksi</button>
         </form>`);
     }
 
-    async function submitTransaction(e, type, editId) {
+    async function submitTransaction(e, type) {
       e.preventDefault();
-      if (isSubmitting) return;
-      isSubmitting = true;
       const f = e.target;
-      const tx = { id: editId || genId('TX'), type, amount: Number(f.amount.value), category: f.category.value.trim(), note: f.note.value.trim(), date: f.date.value, source: 'manual', timestamp: new Date().toISOString() };
-      if (editId) { const i = state.transactions.findIndex(x => x.id === editId); if (i > -1) state.transactions[i] = tx; }
-      else state.transactions.push(tx);
-      saveLocal(); closeModal(); renderAll();
-      showToast(editId ? 'Transaksi diperbarui' : 'Transaksi disimpan');
-      await apiCall(editId ? 'updateTransaction' : 'addTransaction', tx);
-      isSubmitting = false;
+      const tx = { id: genId('TX'), type, amount: Number(f.amount.value), category: f.category.value.trim(), note: f.note.value.trim(), date: f.date.value, source: 'manual', timestamp: new Date().toISOString() };
+      state.transactions.push(tx);
+      saveLocal(); closeModal(); renderAll(); showToast('Transaksi disimpan');
+      await apiCall('addTransaction', tx);
     }
 
     function deleteTransaction(id) {
-      confirmAction('Hapus transaksi ini?', async () => {
+      confirmAction('Hapus transaksi ini secara permanen?', async () => {
         state.transactions = state.transactions.filter(t => t.id !== id);
-        saveLocal(); renderAll();
+        saveLocal(); renderAll(); showToast('Transaksi dihapus');
         await apiCall('deleteItem', { sheet: 'Transactions', id });
       });
     }
 
     function saveMonthlyBudget() {
       const val = Number(document.getElementById('monthlyBudgetInput').value);
-      if (val > 0) { state.settings.monthlyBudget = val; saveLocal(); renderWallet(); showToast('Anggaran diperbarui'); apiCall('updateSetting', { key: 'monthlyBudget', value: val }); }
+      if (val > 0) {
+        state.settings.monthlyBudget = val;
+        saveLocal(); renderWallet(); showToast('Anggaran diperbarui');
+        apiCall('updateSetting', { key: 'monthlyBudget', value: val });
+      }
     }
 
     function openSavingModal() {
@@ -1335,7 +1162,7 @@
           <input type="text" name="name" required placeholder="Nama Target" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           <input type="number" name="target" required min="1" placeholder="Nominal Tujuan (Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           <input type="date" name="deadline" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Target</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Target</button>
         </form>`);
     }
 
@@ -1343,29 +1170,29 @@
       e.preventDefault();
       const f = e.target;
       const item = { id: genId('SAV'), name: f.name.value.trim(), target: Number(f.target.value), current: 0, deadline: f.deadline.value, timestamp: new Date().toISOString() };
-      state.savings.push(item); saveLocal(); closeModal(); renderAll();
+      state.savings.push(item);
+      saveLocal(); closeModal(); renderAll(); showToast('Target menabung ditambahkan');
       await apiCall('addSaving', item);
     }
 
     function adjustSaving(id, mode) {
       const s = state.savings.find(x => x.id === id);
       if (!s) return;
-      openModal(mode === 'add' ? 'Tambah Dana' : 'Tarik Dana', `
+      openModal(mode === 'add' ? 'Tambah Dana Tabungan' : 'Tarik Dana Tabungan', `
         <form onsubmit="submitAdjustSaving(event, '${id}', '${mode}')" class="space-y-3">
-          <p class="text-xs text-slate-500"><b>${escapeHTML(s.name)}</b> (Saat ini: ${formatRupiah(s.current)})</p>
+          <p class="text-xs text-slate-500">Target: <b>${escapeHTML(s.name)}</b> (Saat ini: ${formatRupiah(s.current)})</p>
           <input type="number" name="amount" required min="1" placeholder="Nominal (Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Konfirmasi</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Konfirmasi</button>
         </form>`);
     }
 
     async function submitAdjustSaving(e, id, mode) {
       e.preventDefault();
+      const amt = Number(e.target.amount.value);
       const s = state.savings.find(x => x.id === id);
       if (!s) return;
-      const wasDone = Number(s.current) >= Number(s.target);
-      s.current = mode === 'add' ? Number(s.current) + Number(e.target.amount.value) : Math.max(0, Number(s.current) - Number(e.target.amount.value));
-      if (!wasDone && s.current >= s.target) celebrateGoal();
-      saveLocal(); closeModal(); renderAll();
+      s.current = mode === 'add' ? Number(s.current) + amt : Math.max(0, Number(s.current) - amt);
+      saveLocal(); closeModal(); renderAll(); showToast('Saldo tabungan diperbarui');
       await apiCall('updateSaving', s);
     }
 
@@ -1382,489 +1209,529 @@
       const sorted = [...state.schedules].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
       document.getElementById('scheduleList').innerHTML = sorted.length ? sorted.map(s => `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
-          <div><div class="text-xs font-bold">${escapeHTML(s.title)}</div><div class="text-[11px] text-slate-500">${escapeHTML(s.category)} • ${escapeHTML(s.date)} • ${escapeHTML(s.startTime)}-${escapeHTML(s.endTime)}</div></div>
-          <div class="flex gap-1"><button onclick="openScheduleModal('${s.id}')" class="tap-btn p-2 text-slate-400 hover:text-brand-600"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteSchedule('${s.id}')" class="tap-btn p-2 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
-        </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl">Belum ada jadwal.</p>`;
+          <div>
+            <div class="text-xs font-bold">${escapeHTML(s.title)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHTML(s.category)} • ${escapeHTML(s.date)} • ${escapeHTML(s.startTime)} - ${escapeHTML(s.endTime)}</div>
+          </div>
+          <button onclick="deleteSchedule('${s.id}')" class="p-2 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">Belum ada jadwal kegiatan.</p>`;
     }
 
-    function openScheduleModal(editId = null) {
-      const ex = editId ? state.schedules.find(x => x.id === editId) : null;
-      openModal(ex ? 'Edit Jadwal' : 'Tambah Jadwal', `
-        <form onsubmit="submitSchedule(event, '${editId || ''}')" class="space-y-3">
-          <input type="text" name="title" required value="${ex ? escapeHTML(ex.title) : ''}" placeholder="Nama kegiatan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border">
-          <input type="text" name="category" required value="${ex ? escapeHTML(ex.category) : ''}" placeholder="Kategori" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border">
-          <input type="date" name="date" required value="${ex ? ex.date : getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border">
+    function openScheduleModal() {
+      openModal('Tambah Jadwal Kegiatan', `
+        <form onsubmit="submitSchedule(event)" class="space-y-3">
+          <input type="text" name="title" required placeholder="Nama kegiatan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="text" name="category" required placeholder="Kategori (Belajar, Gym, Kerja)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="date" name="date" required value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
           <div class="grid grid-cols-2 gap-2">
-            <input type="time" name="startTime" required value="${ex ? ex.startTime : '08:00'}" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border">
-            <input type="time" name="endTime" required value="${ex ? ex.endTime : '09:00'}" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border">
+            <div><label class="text-[11px]">Mulai</label><input type="time" name="startTime" required value="08:00" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+            <div><label class="text-[11px]">Selesai</label><input type="time" name="endTime" required value="09:00" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
           </div>
-          <select name="repeat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border">
-            <option value="Sekali">Sekali</option><option value="Harian">Harian</option><option value="Mingguan">Mingguan</option>
-          </select>
-          <button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Jadwal</button>
         </form>`);
     }
 
-    async function submitSchedule(e, editId) {
+    async function submitSchedule(e) {
       e.preventDefault();
       const f = e.target;
-      const item = { id: editId || genId('SCH'), title: f.title.value.trim(), category: f.category.value.trim(), date: f.date.value, startTime: f.startTime.value, endTime: f.endTime.value, repeat: f.repeat.value, timestamp: new Date().toISOString() };
-      if (editId) { const i = state.schedules.findIndex(x => x.id === editId); if (i > -1) state.schedules[i] = item; }
-      else state.schedules.push(item);
-      saveLocal(); closeModal(); renderAll();
-      await apiCall(editId ? 'updateSchedule' : 'addSchedule', item);
+      const item = { id: genId('SCH'), title: f.title.value.trim(), category: f.category.value.trim(), date: f.date.value, startTime: f.startTime.value, endTime: f.endTime.value, repeat: 'Sekali', timestamp: new Date().toISOString() };
+      state.schedules.push(item);
+      saveLocal(); closeModal(); renderAll(); showToast('Jadwal berhasil ditambahkan');
+      await apiCall('addSchedule', item);
     }
 
     function deleteSchedule(id) {
-      confirmAction('Hapus jadwal ini?', async () => { state.schedules = state.schedules.filter(s => s.id !== id); saveLocal(); renderAll(); await apiCall('deleteItem', { sheet: 'Schedules', id }); });
+      confirmAction('Hapus jadwal ini?', async () => {
+        state.schedules = state.schedules.filter(s => s.id !== id);
+        saveLocal(); renderAll();
+        await apiCall('deleteItem', { sheet: 'Schedules', id });
+      });
     }
 
     function renderTodos() {
-      const sf = document.getElementById('todoStatusFilter').value;
-      const pf = document.getElementById('todoPriorityFilter').value;
-      const done = state.tasks.filter(t => t.completed || t.status === 'DONE').length;
-      const pct = state.tasks.length ? Math.round((done / state.tasks.length) * 100) : 0;
-      document.getElementById('todoProgressText').textContent = `${pct}% (${done}/${state.tasks.length})`;
+      const sFilter = document.getElementById('todoStatusFilter').value;
+      const pFilter = document.getElementById('todoPriorityFilter').value;
+      const doneCount = state.tasks.filter(t => t.completed).length;
+      const pct = state.tasks.length ? Math.round((doneCount / state.tasks.length) * 100) : 0;
+      document.getElementById('todoProgressText').textContent = `${pct}% (${doneCount}/${state.tasks.length})`;
       document.getElementById('todoProgressBar').style.width = `${pct}%`;
-      const filtered = state.tasks.filter(t => (sf === 'ALL' || (t.status || (t.completed ? 'DONE' : 'PENDING')) === sf) && (pf === 'ALL' || t.priority === pf));
-      document.getElementById('todoList').innerHTML = filtered.length ? filtered.map(t => {
-        const isDone = t.completed || t.status === 'DONE';
-        return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><button onclick="toggleTask('${t.id}')" class="tap-btn w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</button><div class="min-w-0"><div class="text-xs font-bold truncate ${isDone ? 'line-through text-slate-400' : ''}">${escapeHTML(t.title)}</div><div class="text-[10px] text-slate-400">${escapeHTML(t.priority)} • ${escapeHTML(t.deadline || '-')}</div></div></div><button onclick="deleteTask('${t.id}')" class="tap-btn p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`;
-      }).join('') : `<p class="text-xs text-slate-400 text-center py-6">Tidak ada tugas.</p>`;
+
+      const filtered = state.tasks.filter(t => (sFilter === 'ALL' || (sFilter === 'DONE' ? t.completed : !t.completed)) && (pFilter === 'ALL' || t.priority === pFilter));
+      document.getElementById('todoList').innerHTML = filtered.length ? filtered.map(t => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'}">
+              ${t.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </button>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate ${t.completed ? 'line-through text-slate-400' : ''}">${escapeHTML(t.title)}</div>
+              <div class="text-[10px] text-slate-400">Prioritas: ${escapeHTML(t.priority)} • Deadline: ${escapeHTML(t.deadline || '-')}</div>
+            </div>
+          </div>
+          <button onclick="deleteTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-6">Tidak ada tugas yang sesuai.</p>`;
     }
 
     function openTodoModal() {
-      openModal('Tambah Tugas', `<form onsubmit="submitTodo(event)" class="space-y-3"><input type="text" name="title" required placeholder="Nama tugas" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><select name="priority" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><option value="Tinggi">Tinggi</option><option value="Sedang" selected>Sedang</option><option value="Rendah">Rendah</option></select><select name="status" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><option value="PENDING">Belum</option><option value="IN_PROGRESS">Proses</option><option value="DONE">Selesai</option></select><input type="date" name="deadline" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan</button></form>`);
+      openModal('Tambah Tugas Baru', `
+        <form onsubmit="submitTodo(event)" class="space-y-3">
+          <input type="text" name="title" required placeholder="Nama tugas" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <select name="priority" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <option value="Tinggi">Prioritas Tinggi</option>
+            <option value="Sedang" selected>Prioritas Sedang</option>
+            <option value="Rendah">Prioritas Rendah</option>
+          </select>
+          <input type="date" name="deadline" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Tugas</button>
+        </form>`);
     }
 
     async function submitTodo(e) {
-      e.preventDefault(); const f = e.target; const st = f.status.value;
-      const item = { id: genId('TSK'), title: f.title.value.trim(), priority: f.priority.value, deadline: f.deadline.value, status: st, completed: st === 'DONE', timestamp: new Date().toISOString() };
-      state.tasks.push(item); saveLocal(); closeModal(); renderAll(); await apiCall('addTask', item);
+      e.preventDefault();
+      const f = e.target;
+      const item = { id: genId('TSK'), title: f.title.value.trim(), priority: f.priority.value, deadline: f.deadline.value, status: 'PENDING', completed: false, timestamp: new Date().toISOString() };
+      state.tasks.push(item);
+      saveLocal(); closeModal(); renderAll(); showToast('Tugas ditambahkan');
+      await apiCall('addTask', item);
     }
 
     async function toggleTask(id) {
-      const t = state.tasks.find(x => x.id === id); if (!t) return;
-      t.completed = !t.completed; t.status = t.completed ? 'DONE' : 'PENDING';
-      saveLocal(); renderAll(); await apiCall('updateTask', t);
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.completed = !t.completed;
+      t.status = t.completed ? 'DONE' : 'PENDING';
+      saveLocal(); renderAll();
+      await apiCall('updateTask', t);
     }
 
     function deleteTask(id) {
-      confirmAction('Hapus tugas ini?', async () => { state.tasks = state.tasks.filter(t => t.id !== id); saveLocal(); renderAll(); await apiCall('deleteItem', { sheet: 'Tasks', id }); });
+      confirmAction('Hapus tugas ini?', async () => {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveLocal(); renderAll();
+        await apiCall('deleteItem', { sheet: 'Tasks', id });
+      });
     }
 
-    function formatTimer(sec) { const s = Math.max(0, Math.ceil(sec)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
-    function saveTimerPersist() { localStorage.setItem('sakuday_timer_state', JSON.stringify({ running: timerState.running, activity: timerState.activity, durationSec: timerState.durationSec, remainingSec: timerState.remainingSec, endTimeMs: timerState.endTimeMs })); }
-    function restoreTimerPersist() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('sakuday_timer_state') || 'null');
-        if (!saved) return;
-        timerState.activity = saved.activity || 'Belajar';
-        timerState.durationSec = saved.durationSec || 1500;
-        if (saved.running && saved.endTimeMs) {
-          const diff = (saved.endTimeMs - Date.now()) / 1000;
-          if (diff > 0) { timerState.remainingSec = diff; timerState.endTimeMs = saved.endTimeMs; startOrResumeTimer(true); }
-          else finishTimerSession();
-        } else {
-          timerState.remainingSec = saved.remainingSec || timerState.durationSec;
-          document.getElementById('timerDisplay').textContent = formatTimer(timerState.remainingSec);
-        }
-      } catch (e) {}
+    // ---------- TIMER ----------
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
-    function setTimerPreset(name, mins) { resetTimer(); document.getElementById('timerActivityName').value = name; document.getElementById('timerMinutesInput').value = mins; timerState.activity = name; timerState.durationSec = mins * 60; timerState.remainingSec = mins * 60; document.getElementById('timerDisplay').textContent = formatTimer(timerState.remainingSec); saveTimerPersist(); }
-    function startOrResumeTimer(isRestoring = false) {
-      if (timerState.running && !isRestoring) return;
-      if (!isRestoring) {
-        const m = Number(document.getElementById('timerMinutesInput').value) || 25;
-        if (timerState.remainingSec <= 0 || timerState.remainingSec === timerState.durationSec) { timerState.durationSec = m * 60; timerState.remainingSec = m * 60; }
-        timerState.activity = document.getElementById('timerActivityName').value.trim() || 'Fokus';
-        timerState.endTimeMs = Date.now() + timerState.remainingSec * 1000;
+
+    function setTimerPreset(name, mins) {
+      resetTimer();
+      document.getElementById('timerActivityName').value = name;
+      document.getElementById('timerMinutesInput').value = mins;
+      timerState.activity = name;
+      timerState.durationSec = mins * 60;
+      timerState.remainingSec = mins * 60;
+      document.getElementById('timerDisplay').textContent = formatTimer(timerState.remainingSec);
+    }
+
+    function startOrResumeTimer() {
+      if (timerState.running) return;
+      const minsInput = Number(document.getElementById('timerMinutesInput').value) || 25;
+      if (timerState.remainingSec <= 0 || timerState.remainingSec === timerState.durationSec) {
+        timerState.durationSec = minsInput * 60;
+        timerState.remainingSec = timerState.durationSec;
       }
-      timerState.running = true; saveTimerPersist();
+      timerState.activity = document.getElementById('timerActivityName').value.trim() || 'Fokus';
+      timerState.running = true;
+      timerState.endTimeMs = Date.now() + timerState.remainingSec * 1000;
       document.getElementById('timerStartBtn').classList.add('hidden');
       document.getElementById('timerPauseBtn').classList.remove('hidden');
       document.getElementById('headerTimerBadge').classList.remove('hidden');
       document.getElementById('headerTimerBadge').classList.add('flex');
-      document.getElementById('timerCard').classList.add('timer-running-ring');
-      clearInterval(timerState.intervalId);
       timerState.intervalId = setInterval(() => {
         const diff = (timerState.endTimeMs - Date.now()) / 1000;
         timerState.remainingSec = Math.max(0, diff);
-        const f = formatTimer(timerState.remainingSec);
-        document.getElementById('timerDisplay').textContent = f;
-        document.getElementById('headerTimerTime').textContent = f;
+        const fmt = formatTimer(timerState.remainingSec);
+        document.getElementById('timerDisplay').textContent = fmt;
+        document.getElementById('headerTimerTime').textContent = fmt;
         if (diff <= 0) finishTimerSession();
       }, 250);
     }
+
     function pauseTimer() {
       if (!timerState.running) return;
-      clearInterval(timerState.intervalId); timerState.running = false; saveTimerPersist();
+      clearInterval(timerState.intervalId);
+      timerState.running = false;
       document.getElementById('timerStartBtn').classList.remove('hidden');
       document.getElementById('timerPauseBtn').classList.add('hidden');
-      document.getElementById('timerCard').classList.remove('timer-running-ring');
-    }
-    function resetTimer() {
-      pauseTimer(); const m = Number(document.getElementById('timerMinutesInput').value) || 25;
-      timerState.durationSec = m * 60; timerState.remainingSec = m * 60; timerState.endTimeMs = null; saveTimerPersist();
-      document.getElementById('timerDisplay').textContent = formatTimer(timerState.remainingSec);
-      document.getElementById('headerTimerBadge').classList.add('hidden');
-    }
-    async function finishTimerSession() {
-      pauseTimer(); const mins = Math.max(1, Math.round(timerState.durationSec / 60));
-      const sess = { id: genId('TMR'), activity: timerState.activity, minutes: mins, date: getTodayISO(), timestamp: new Date().toISOString() };
-      state.timerSessions.unshift(sess); saveLocal(); renderAll(); celebrateGoal();
-      showToast(`Sesi "${sess.activity}" (${mins} mnt) selesai!`);
-      await apiCall('addTimerSession', sess); resetTimer();
-    }
-    function renderTimerHistory() {
-      document.getElementById('timerHistoryList').innerHTML = state.timerSessions.length ? state.timerSessions.slice(0, 10).map(s => `<div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs"><span class="font-bold">${escapeHTML(s.activity)}</span><span class="text-slate-500">${s.minutes} mnt • ${escapeHTML(s.date)}</span></div>`).join('') : `<p class="text-xs text-slate-400">Belum ada riwayat timer.</p>`;
     }
 
-    // ---------- GOALS, REPORTS, REMINDERS ----------
+    function resetTimer() {
+      pauseTimer();
+      const mins = Number(document.getElementById('timerMinutesInput').value) || 25;
+      timerState.durationSec = mins * 60;
+      timerState.remainingSec = mins * 60;
+      document.getElementById('timerDisplay').textContent = formatTimer(timerState.remainingSec);
+      document.getElementById('headerTimerBadge').classList.add('hidden');
+      document.getElementById('headerTimerBadge').classList.remove('flex');
+    }
+
+    async function finishTimerSession() {
+      pauseTimer();
+      const minsDone = Math.max(1, Math.round(timerState.durationSec / 60));
+      const sess = { id: genId('TMR'), activity: timerState.activity, minutes: minsDone, date: getTodayISO(), timestamp: new Date().toISOString() };
+      state.timerSessions.unshift(sess);
+      saveLocal(); renderAll();
+      document.getElementById('headerTimerBadge').classList.add('hidden');
+      showToast(`Sesi "${sess.activity}" (${minsDone} mnt) selesai!`);
+      await apiCall('addTimerSession', sess);
+      resetTimer();
+    }
+
+    function renderTimerHistory() {
+      document.getElementById('timerHistoryList').innerHTML = state.timerSessions.length ? state.timerSessions.slice(0, 10).map(s => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+          <span class="font-bold">${escapeHTML(s.activity)}</span>
+          <span class="text-slate-500">${s.minutes} mnt • ${escapeHTML(s.date)}</span>
+        </div>`).join('') : `<p class="text-xs text-slate-400">Belum ada riwayat sesi timer.</p>`;
+    }
+
+    // ---------- TARGET & PROGRESS ----------
     function renderGoals() {
-      let done = 0, late = 0; const today = getTodayISO();
+      let done = 0, late = 0;
+      const today = getTodayISO();
       document.getElementById('goalsGrid').innerHTML = state.goals.length ? state.goals.map(g => {
-        const cur = Number(g.currentValue) || 0, tgt = Number(g.targetValue) || 1;
+        const cur = Number(g.currentValue) || 0;
+        const tgt = Number(g.targetValue) || 1;
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
-        const isDone = cur >= tgt, isLate = !isDone && g.deadline && g.deadline < today;
-        if (isDone) done++; if (isLate) late++;
-        return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><div class="flex items-start justify-between gap-2 mb-2"><div><span class="text-[10px] font-bold uppercase text-brand-600">${escapeHTML(g.category)}</span><h4 class="text-sm font-extrabold">${escapeHTML(g.title)}</h4></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span></div><div class="text-xs text-slate-500 mb-2">${cur} / ${tgt} ${escapeHTML(g.unit || '')} (${pct}%)</div><div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3"><div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-brand-600'} rounded-full" style="width:${pct}%"></div></div><div class="flex justify-between items-center"><span class="text-[10px] text-slate-400">Deadline: ${escapeHTML(g.deadline || '-')}</span><div class="flex gap-1.5"><button onclick="openUpdateGoalModal('${g.id}')" class="tap-btn px-3 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold">Update</button><button onclick="deleteGoal('${g.id}')" class="tap-btn p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div></div>`;
-      }).join('') : `<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl">Belum ada target.</p>`;
+        const isDone = cur >= tgt;
+        const isLate = !isDone && g.deadline && g.deadline < today;
+        if (isDone) done++;
+        if (isLate) late++;
+        return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div><span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">${escapeHTML(g.category)}</span><h4 class="text-sm font-extrabold mt-0.5">${escapeHTML(g.title)}</h4></div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span>
+          </div>
+          <div class="text-xs text-slate-500 mb-2">${cur} / ${tgt} ${escapeHTML(g.unit || '')} (${pct}%)</div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3"><div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-brand-600'} rounded-full" style="width:${pct}%"></div></div>
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-slate-400">Deadline: ${escapeHTML(g.deadline || '-')}</span>
+            <div class="flex gap-1.5">
+              <button onclick="openUpdateGoalModal('${g.id}')" class="px-3 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold">Update</button>
+              <button onclick="deleteGoal('${g.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : `<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">Belum ada target pribadi.</p>`;
       document.getElementById('goalCountAll').textContent = state.goals.length;
       document.getElementById('goalCountDone').textContent = done;
       document.getElementById('goalCountLate').textContent = late;
     }
 
     function openGoalModal() {
-      openModal('Tambah Target', `<form onsubmit="submitGoal(event)" class="space-y-3"><input type="text" name="title" required placeholder="Nama target" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><select name="category" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><option>Keuangan</option><option>Gym & Kebugaran</option><option>Sekolah & Belajar</option><option>Freelance & Kerja</option><option>Kebiasaan Pribadi</option></select><div class="grid grid-cols-2 gap-2"><input type="number" name="targetValue" required min="1" placeholder="Target" class="px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><input type="text" name="unit" required placeholder="Satuan" class="px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"></div><input type="date" name="deadline" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan</button></form>`);
+      openModal('Tambah Target Baru', `
+        <form onsubmit="submitGoal(event)" class="space-y-3">
+          <input type="text" name="title" required placeholder="Nama target" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <select name="category" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <option value="Keuangan">Keuangan</option>
+            <option value="Gym & Kebugaran">Gym & Kebugaran</option>
+            <option value="Sekolah & Belajar">Sekolah & Belajar</option>
+            <option value="Freelance & Kerja">Freelance & Kerja</option>
+            <option value="Kebiasaan Pribadi">Kebiasaan Pribadi</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" name="targetValue" required min="1" placeholder="Nilai Tujuan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <input type="text" name="unit" required placeholder="Satuan (jam/kg/Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          </div>
+          <input type="date" name="deadline" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Target</button>
+        </form>`);
     }
-    async function submitGoal(e) {
-      e.preventDefault(); const f = e.target;
-      const g = { id: genId('GOL'), title: f.title.value.trim(), category: f.category.value, currentValue: 0, targetValue: Number(f.targetValue.value), unit: f.unit.value.trim(), deadline: f.deadline.value, timestamp: new Date().toISOString() };
-      state.goals.push(g); saveLocal(); closeModal(); renderAll(); await apiCall('addGoal', g);
-    }
-    function openUpdateGoalModal(id) {
-      const g = state.goals.find(x => x.id === id); if (!g) return;
-      openModal('Update Progress', `<form onsubmit="submitUpdateGoal(event, '${id}')" class="space-y-3"><p class="text-xs text-slate-500"><b>${escapeHTML(g.title)}</b></p><input type="number" name="currentValue" required min="0" value="${g.currentValue}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan</button></form>`);
-    }
-    async function submitUpdateGoal(e, id) {
-      e.preventDefault(); const g = state.goals.find(x => x.id === id); if (!g) return;
-      const wasDone = Number(g.currentValue) >= Number(g.targetValue);
-      g.currentValue = Number(e.target.currentValue.value);
-      if (!wasDone && g.currentValue >= g.targetValue) celebrateGoal();
-      saveLocal(); closeModal(); renderAll(); await apiCall('updateGoal', g);
-    }
-    function deleteGoal(id) { confirmAction('Hapus target ini?', async () => { state.goals = state.goals.filter(g => g.id !== id); saveLocal(); renderAll(); await apiCall('deleteItem', { sheet: 'Goals', id }); }); }
 
+    async function submitGoal(e) {
+      e.preventDefault();
+      const f = e.target;
+      const g = { id: genId('GOL'), title: f.title.value.trim(), category: f.category.value, currentValue: 0, targetValue: Number(f.targetValue.value), unit: f.unit.value.trim(), deadline: f.deadline.value, timestamp: new Date().toISOString() };
+      state.goals.push(g);
+      saveLocal(); closeModal(); renderAll(); showToast('Target ditambahkan');
+      await apiCall('addGoal', g);
+    }
+
+    function openUpdateGoalModal(id) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      openModal('Update Progress Target', `
+        <form onsubmit="submitUpdateGoal(event, '${id}')" class="space-y-3">
+          <p class="text-xs text-slate-500"><b>${escapeHTML(g.title)}</b> (Target: ${g.targetValue} ${escapeHTML(g.unit)})</p>
+          <input type="number" name="currentValue" required min="0" value="${g.currentValue}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Progress</button>
+        </form>`);
+    }
+
+    async function submitUpdateGoal(e, id) {
+      e.preventDefault();
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      g.currentValue = Number(e.target.currentValue.value);
+      saveLocal(); closeModal(); renderAll(); showToast('Progress target diperbarui');
+      await apiCall('updateGoal', g);
+    }
+
+    function deleteGoal(id) {
+      confirmAction('Hapus target ini?', async () => {
+        state.goals = state.goals.filter(g => g.id !== id);
+        saveLocal(); renderAll();
+        await apiCall('deleteItem', { sheet: 'Goals', id });
+      });
+    }
+
+    // ---------- LAPORAN & PENGINGAT ----------
     function renderReports() {
       const period = document.getElementById('reportPeriod').value;
-      const today = getTodayISO(), month = today.slice(0, 7);
-      const inP = d => !d ? false : period === 'daily' ? d === today : period === 'monthly' ? d.startsWith(month) : ((new Date(today) - new Date(d)) / 86400000) <= 7;
-      animateValue(document.getElementById('repIncome'), state.transactions.filter(t => t.type === 'income' && inP(t.date)).reduce((a, b) => a + Number(b.amount), 0), true);
-      animateValue(document.getElementById('repExpense'), state.transactions.filter(t => t.type === 'expense' && inP(t.date)).reduce((a, b) => a + Number(b.amount), 0), true);
-      document.getElementById('repTasks').textContent = `${state.tasks.filter(t => t.completed || t.status === 'DONE').length} / ${state.tasks.length}`;
-      document.getElementById('repTimer').textContent = `${state.timerSessions.filter(s => inP(s.date)).reduce((a, b) => a + Number(b.minutes), 0)} mnt`;
+      const today = getTodayISO();
+      const month = today.slice(0, 7);
+      const year = today.slice(0, 4);
+      const inPeriod = d => {
+        if (!d) return false;
+        if (period === 'daily') return d === today;
+        if (period === 'monthly') return d.startsWith(month);
+        if (period === 'yearly') return d.startsWith(year);
+        const diff = (new Date(today) - new Date(d)) / 86400000;
+        return diff >= 0 && diff <= 7;
+      };
+      const inc = state.transactions.filter(t => t.type === 'income' && inPeriod(t.date)).reduce((a, b) => a + Number(b.amount), 0);
+      const exp = state.transactions.filter(t => t.type === 'expense' && inPeriod(t.date)).reduce((a, b) => a + Number(b.amount), 0);
+      const doneT = state.tasks.filter(t => t.completed).length;
+      const mins = state.timerSessions.filter(s => inPeriod(s.date)).reduce((a, b) => a + Number(b.minutes), 0);
+      document.getElementById('repIncome').textContent = formatRupiah(inc);
+      document.getElementById('repExpense').textContent = formatRupiah(exp);
+      document.getElementById('repTasks').textContent = `${doneT} / ${state.tasks.length}`;
+      document.getElementById('repTimer').textContent = `${mins} mnt`;
     }
 
     function exportReportCSV() {
-      let csv = 'Tanggal,Tipe,Kategori,Catatan,Nominal,Sumber\n';
-      state.transactions.forEach(t => { csv += `"${t.date}","${t.type}","${t.category}","${(t.note || '').replace(/"/g, '""')}",${t.amount},"${t.source || 'manual'}"\n`; });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `SAKUDAY_Laporan_${getTodayISO()}.csv`; a.click();
-      showToast('CSV diunduh');
+      let csv = 'Tanggal,Tipe,Kategori,Catatan,Nominal\n';
+      state.transactions.forEach(t => {
+        csv += `"${t.date}","${t.type}","${t.category}","${(t.note || '').replace(/"/g, '""')}",${t.amount}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `SAKUDAY_Laporan_${getTodayISO()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Laporan CSV diunduh');
     }
 
     function renderReminders() {
       document.getElementById('reminderList').innerHTML = state.reminders.length ? state.reminders.map(r => `
         <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-          <div><div class="text-xs font-bold">${escapeHTML(r.title)}</div><div class="text-[11px] text-slate-500">${escapeHTML(r.time)} • ${escapeHTML(r.repeat || 'Harian')}</div></div>
-          <div class="flex items-center gap-2"><button onclick="toggleReminder('${r.id}')" class="tap-btn px-2.5 py-1 rounded-lg text-[10px] font-bold ${r.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${r.active ? 'Aktif' : 'Nonaktif'}</button><button onclick="deleteReminder('${r.id}')" class="tap-btn p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
+          <div>
+            <div class="text-xs font-bold">${escapeHTML(r.title)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHTML(r.time)} • ${escapeHTML(r.repeat || 'Harian')}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleReminder('${r.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${r.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${r.active ? 'Aktif' : 'Nonaktif'}</button>
+            <button onclick="deleteReminder('${r.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
         </div>`).join('') : `<p class="text-xs text-slate-400">Belum ada pengingat.</p>`;
     }
+
     function openReminderModal() {
-      openModal('Tambah Pengingat', `<form onsubmit="submitReminder(event)" class="space-y-3"><input type="text" name="title" required placeholder="Judul pengingat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><input type="time" name="time" required value="07:00" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><select name="repeat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border"><option value="Harian">Harian</option><option value="Sekali">Sekali</option></select><button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan</button></form>`);
+      openModal('Tambah Pengingat', `
+        <form onsubmit="submitReminder(event)" class="space-y-3">
+          <input type="text" name="title" required placeholder="Judul pengingat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="time" name="time" required value="07:00" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <select name="repeat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <option value="Harian">Setiap Hari</option>
+            <option value="Sekali">Sekali Saja</option>
+          </select>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Pengingat</button>
+        </form>`);
     }
+
     async function submitReminder(e) {
-      e.preventDefault(); const f = e.target;
+      e.preventDefault();
+      const f = e.target;
       const r = { id: genId('REM'), title: f.title.value.trim(), time: f.time.value, repeat: f.repeat.value, active: true, timestamp: new Date().toISOString() };
-      state.reminders.push(r); saveLocal(); closeModal(); renderAll(); await apiCall('addReminder', r);
+      state.reminders.push(r);
+      saveLocal(); closeModal(); renderAll(); showToast('Pengingat disimpan');
+      await apiCall('addReminder', r);
     }
-    async function toggleReminder(id) { const r = state.reminders.find(x => x.id === id); if (!r) return; r.active = !r.active; saveLocal(); renderAll(); await apiCall('updateReminder', r); }
-    function deleteReminder(id) { confirmAction('Hapus pengingat ini?', async () => { state.reminders = state.reminders.filter(r => r.id !== id); saveLocal(); renderAll(); await apiCall('deleteItem', { sheet: 'Reminders', id }); }); }
+
+    async function toggleReminder(id) {
+      const r = state.reminders.find(x => x.id === id);
+      if (!r) return;
+      r.active = !r.active;
+      saveLocal(); renderAll();
+      await apiCall('updateReminder', r);
+    }
+
+    function deleteReminder(id) {
+      confirmAction('Hapus pengingat ini?', async () => {
+        state.reminders = state.reminders.filter(r => r.id !== id);
+        saveLocal(); renderAll();
+        await apiCall('deleteItem', { sheet: 'Reminders', id });
+      });
+    }
+
     function requestNotifPermission() {
       if (!('Notification' in window)) return showToast('Browser tidak mendukung notifikasi', 'error');
-      Notification.requestPermission().then(res => showToast(res === 'granted' ? 'Notifikasi diizinkan!' : 'Izin ditolak', res === 'granted' ? 'success' : 'info'));
+      Notification.requestPermission().then(res => showToast(res === 'granted' ? 'Notifikasi diizinkan!' : 'Izin notifikasi ditolak', res === 'granted' ? 'success' : 'info'));
     }
 
-    // ===================================================================
-    // SIFA AI FINANCE ASSISTANT (RULE-BASED NLP BAHASA INDONESIA)
-    // ===================================================================
-    function openChatDrawer() {
-      document.getElementById('chatDrawer').classList.remove('hidden');
-      if (chatHistory.length === 0) {
-        addBotMessage("Halo! Saya <b>SIFA AI Finance Assistant</b> (mesin pemahaman bahasa lokal berbasis aturan).<br><br>Kamu bisa mencatat pengeluaran/pemasukan seperti:<br>• <i>\"jajan bakso 15rb dan es teh 5k\"</i><br>• <i>\"dapat uang saku 100 ribu\"</i><br>atau minta laporan:<br>• <i>\"rekap minggu ini\"</i> / <i>\"laporan bulan ini\"</i>.");
+    // ---------- SIFA AI FINANCE ASSISTANT ----------
+    function toggleChatPanel() {
+      const p = document.getElementById('sifaChatPanel');
+      p.classList.toggle('hidden');
+      if (!p.classList.contains('hidden')) {
+        if (window.Motion && typeof window.Motion.animate === 'function') {
+          window.Motion.animate(p, { opacity: [0, 1], y: [14, 0], scale: [0.97, 1] }, { duration: 0.22 });
+        }
+        const box = document.getElementById('sifaChatMessages');
+        if (!box.children.length) {
+          addBotMsg('Halo! Saya <b>SIFA</b>, asisten keuangan SAKUDAY.<br>Coba ketik: <i>"jajan bakso 15rb dan es teh 5k"</i> atau <i>"rekap minggu ini"</i>.');
+        }
       }
-      renderChatMessages();
       lucide.createIcons();
     }
-    function closeChatDrawer() { document.getElementById('chatDrawer').classList.add('hidden'); }
-    function clearChatHistory() {
-      chatHistory = [];
-      pendingTransactions = null;
-      localStorage.removeItem('sakuday_chat_history');
-      openChatDrawer();
-    }
-    function sendQuickPrompt(text) {
-      document.getElementById('chatInput').value = text;
-      processUserChat(text);
-    }
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const inp = document.getElementById('chatInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      inp.value = '';
-      processUserChat(txt);
+
+    function clearChat() {
+      document.getElementById('sifaChatMessages').innerHTML = '';
+      pendingChatTxs = null;
+      addBotMsg('Percakapan dibersihkan. Ada yang bisa saya bantu?');
     }
 
-    function addBotMessage(html, confirmCard = null) {
-      const time = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
-      chatHistory.push({ sender: 'bot', html, time, confirmCard });
-      localStorage.setItem('sakuday_chat_history', JSON.stringify(chatHistory.slice(-40)));
-      renderChatMessages();
-    }
-
-    function addUserMessage(text) {
-      const time = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
-      chatHistory.push({ sender: 'user', text, time });
-      localStorage.setItem('sakuday_chat_history', JSON.stringify(chatHistory.slice(-40)));
-      renderChatMessages();
-    }
-
-    function renderChatMessages() {
-      const box = document.getElementById('chatMessages');
-      if (!box) return;
-      box.innerHTML = chatHistory.map(m => {
-        if (m.sender === 'user') {
-          return `<div class="chat-bubble flex justify-end"><div class="max-w-[82%] bg-brand-600 text-white px-3.5 py-2.5 rounded-2xl rounded-br-sm text-xs shadow-sm">${escapeHTML(m.text)}<div class="text-[9px] text-indigo-200 text-right mt-1">${m.time}</div></div></div>`;
-        }
-        return `<div class="chat-bubble flex justify-start"><div class="max-w-[88%] bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-xs shadow-sm text-slate-700 dark:text-slate-200 leading-relaxed">${m.html}${m.confirmCard || ''}<div class="text-[9px] text-slate-400 mt-1">${m.time}</div></div></div>`;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function showTyping() {
-      const box = document.getElementById('chatMessages');
+    function addUserMsg(text) {
+      const box = document.getElementById('sifaChatMessages');
       const div = document.createElement('div');
-      div.id = 'typingIndicator';
-      div.className = 'flex justify-start';
-      div.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-3 rounded-2xl flex items-center gap-1.5 text-brand-500"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+      div.className = 'flex justify-end';
+      div.innerHTML = `<div class="bg-brand-600 text-white px-3 py-2 rounded-2xl rounded-tr-sm max-w-[82%] shadow-sm">${escapeHTML(text)}</div>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
 
-    function removeTyping() {
-      const el = document.getElementById('typingIndicator');
-      if (el) el.remove();
+    function addBotMsg(html) {
+      const box = document.getElementById('sifaChatMessages');
+      const div = document.createElement('div');
+      div.className = 'flex justify-start';
+      div.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm max-w-[88%] shadow-sm leading-relaxed">${html}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function parseNominalIndo(raw) {
-      let s = raw.toLowerCase().trim().replace(/\s+/g, '');
-      let mult = 1;
-      if (s.includes('juta') || s.includes('jt')) { mult = 1000000; s = s.replace(/juta|jt/g, ''); }
-      else if (s.includes('ribu') || s.includes('rb') || s.endsWith('k')) { mult = 1000; s = s.replace(/ribu|rb|k/g, ''); }
-      s = s.replace(/\.(?=\d{3})/g, '').replace(',', '.');
-      const val = parseFloat(s);
-      return isNaN(val) ? 0 : Math.round(val * mult);
+    function sendQuickChat(text) {
+      document.getElementById('sifaChatInput').value = text;
+      handleChatSubmit({ preventDefault: () => {} });
     }
 
-    function detectCategory(note, type) {
-      const l = note.toLowerCase();
-      if (type === 'income') {
-        if (l.includes('saku') || l.includes('orang tua') || l.includes('ortu')) return 'Uang Saku';
-        if (l.includes('jual') || l.includes('bisnis')) return 'Jualan';
-        if (l.includes('gaji') || l.includes('freelance')) return 'Pekerjaan';
-        return 'Pemasukan';
+    function parseNominalIndo(str) {
+      const s = str.toLowerCase().replace(/\./g, '').replace(',', '.');
+      const mJuta = s.match(/(\d+(?:\.\d+)?)\s*(juta|jt)/);
+      if (mJuta) return Math.round(parseFloat(mJuta[1]) * 1000000);
+      const mRibu = s.match(/(\d+(?:\.\d+)?)\s*(ribu|rb|k)\b/);
+      if (mRibu) return Math.round(parseFloat(mRibu[1]) * 1000);
+      const mPlain = s.match(/(\d{3,})/);
+      if (mPlain) return parseInt(mPlain[1], 10);
+      return 0;
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('sifaChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      addUserMsg(text);
+
+      const lower = text.toLowerCase();
+
+      // Konfirmasi simpan transaksi sebelumnya
+      if (pendingChatTxs && /^(ya|iya|simpan|ok|oke|boleh|gas)$/.test(lower)) {
+        const toSave = [...pendingChatTxs];
+        pendingChatTxs = null;
+        toSave.forEach(tx => state.transactions.push(tx));
+        saveLocal();
+        renderAll();
+        addBotMsg(`Berhasil menyimpan <b>${toSave.length} transaksi</b> ke Dompet SAKUDAY!`);
+        await apiCall('addTransactionsBatch', toSave);
+        return;
       }
-      if (/bakso|nasi|makan|mie|kopi|teh|es|jajan|snack|roti|ayam/.test(l)) return 'Makanan & Minuman';
-      if (/bensin|parkir|ojol|grab|gojek|bus|kereta|transport/.test(l)) return 'Transportasi';
-      if (/pulsa|kuota|wifi|listrik|tagihan|internet/.test(l)) return 'Tagihan';
-      if (/buku|alat tulis|kuliah|sekolah|print/.test(l)) return 'Pendidikan';
-      return 'Lainnya';
-    }
+      if (pendingChatTxs && /^(tidak|batal|cancel|gak)$/.test(lower)) {
+        pendingChatTxs = null;
+        addBotMsg('Oke, pencatatan dibatalkan.');
+        return;
+      }
 
-    function extractTransactionsFromText(text) {
-      const parts = text.split(/,| dan | terus | lalu | serta /i).map(p => p.trim()).filter(Boolean);
-      const incomeKw = /dapat|dikasih|terima|masuk|gaji|saku|jual|bonus|untung|transfer masuk/i;
-      const results = [];
-      let lastType = 'expense';
+      // Rekap keuangan
+      if (lower.includes('rekap') || lower.includes('laporan') || lower.includes('berapa')) {
+        let period = 'daily', label = 'hari ini';
+        if (lower.includes('minggu')) { period = 'weekly'; label = 'minggu ini'; }
+        else if (lower.includes('bulan')) { period = 'monthly'; label = 'bulan ini'; }
+        else if (lower.includes('tahun')) { period = 'yearly'; label = 'tahun ini'; }
 
-      parts.forEach(part => {
-        const match = part.match(/(\d+(?:[.,]\d+)*)\s*(juta|jt|ribu|rb|k)?\b/i);
-        if (!match) return;
-        const amt = parseNominalIndo(match[0]);
-        if (amt <= 0) return;
+        const today = getTodayISO();
+        const filtered = state.transactions.filter(t => {
+          if (!t.date) return false;
+          if (period === 'daily') return t.date === today;
+          if (period === 'monthly') return t.date.startsWith(today.slice(0, 7));
+          if (period === 'yearly') return t.date.startsWith(today.slice(0, 4));
+          const diff = (new Date(today) - new Date(t.date)) / 86400000;
+          return diff >= 0 && diff <= 7;
+        });
+        const inc = filtered.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
+        const exp = filtered.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+        addBotMsg(`<b>Rekap ${label}:</b><br>Pemasukan: <span class="text-emerald-600 font-bold">${formatRupiah(inc)}</span><br>Pengeluaran: <span class="text-rose-600 font-bold">${formatRupiah(exp)}</span><br>Selisih: <b>${formatRupiah(inc - exp)}</b><br>Total transaksi: ${filtered.length}`);
+        return;
+      }
 
-        let type = incomeKw.test(part) ? 'income' : (/beli|jajan|bayar|keluar|makan|minum|bensin|parkir|habis/i.test(part) ? 'expense' : lastType);
-        lastType = type;
-
-        const note = part.replace(match[0], '').replace(/^(barusan|tadi|saya|aku|hari ini|beli|jajan|dapat|dikasih|menerima|terima|bayar|uang)\s*/gi, '').trim() || (type === 'income' ? 'Pemasukan' : 'Pengeluaran');
-        results.push({ id: genId('TX'), type, amount: amt, category: detectCategory(note, type), note: note.charAt(0).toUpperCase() + note.slice(1), date: getTodayISO(), source: 'chatbot', timestamp: new Date().toISOString() });
+      // Deteksi transaksi dari kalimat
+      const isIncome = /(dapat|dikasih|terima|gaji|masuk|bonus|jualan|uang saku)/.test(lower);
+      const segments = text.split(/\b(?:dan|terus|lalu|sama|,)\b/i).map(s => s.trim()).filter(Boolean);
+      const found = [];
+      segments.forEach(seg => {
+        const amt = parseNominalIndo(seg);
+        if (amt > 0) {
+          const segIsInc = /(dapat|dikasih|terima|gaji|masuk|bonus|jualan|uang saku)/i.test(seg) || (segments.length === 1 && isIncome);
+          found.push({
+            id: genId('TX'),
+            type: segIsInc ? 'income' : 'expense',
+            amount: amt,
+            category: segIsInc ? 'Pemasukan' : 'Lainnya',
+            note: seg.replace(/\d+([.,]\d+)?\s*(juta|jt|ribu|rb|k)?/gi, '').trim() || (segIsInc ? 'Pemasukan Chat' : 'Pengeluaran Chat'),
+            date: getTodayISO(),
+            source: 'chatbot',
+            timestamp: new Date().toISOString()
+          });
+        }
       });
-      return results;
-    }
 
-    function buildRecapResponse(text) {
-      const l = text.toLowerCase();
-      if (l.includes('tabungan')) {
-        const total = state.savings.reduce((a, b) => a + (Number(b.current) || 0), 0);
-        return `Total seluruh target tabunganmu saat ini adalah <b>${formatRupiah(total)}</b> dari ${state.savings.length} target tabungan.`;
+      if (found.length) {
+        pendingChatTxs = found;
+        const lines = found.map(t => `• ${escapeHTML(t.note)}: <b>${t.type === 'income' ? '+' : '-'}${formatRupiah(t.amount)}</b>`).join('<br>');
+        addBotMsg(`Saya menemukan ${found.length} transaksi:<br>${lines}<br><br>Ketik <b>"ya"</b> untuk simpan ke Dompet, atau <b>"batal"</b>.`);
+      } else {
+        addBotMsg('Maaf, saya belum menemukan nominal uang. Coba contoh: <i>"beli kopi 15rb"</i> atau <i>"rekap bulan ini"</i>.');
       }
-
-      const today = getTodayISO();
-      let label = 'Hari Ini', filterFn = d => d === today;
-      if (l.includes('kemarin')) {
-        const y = getTodayISO(-1); label = 'Kemarin'; filterFn = d => d === y;
-      } else if (l.includes('minggu lalu')) {
-        const now = getWIBDateObj(); const day = now.getDay() || 7;
-        const end = new Date(now); end.setDate(now.getDate() - day);
-        const start = new Date(end); start.setDate(end.getDate() - 6);
-        const sISO = start.toISOString().slice(0, 10), eISO = end.toISOString().slice(0, 10);
-        label = `Minggu Lalu (${sISO} s/d ${eISO})`; filterFn = d => d >= sISO && d <= eISO;
-      } else if (l.includes('minggu ini') || l.includes('seminggu')) {
-        const now = getWIBDateObj(); const day = now.getDay() || 7;
-        const start = new Date(now); start.setDate(now.getDate() - day + 1);
-        const sISO = start.toISOString().slice(0, 10);
-        label = `Minggu Ini (${sISO} s/d ${today})`; filterFn = d => d >= sISO && d <= today;
-      } else if (l.includes('bulan lalu')) {
-        const d = getWIBDateObj(); d.setMonth(d.getMonth() - 1);
-        const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        label = `Bulan Lalu (${m})`; filterFn = x => (x || '').startsWith(m);
-      } else if (l.includes('bulan ini')) {
-        const m = today.slice(0, 7); label = `Bulan Ini (${m})`; filterFn = x => (x || '').startsWith(m);
-      } else if (l.includes('tahun lalu')) {
-        const y = String(getWIBDateObj().getFullYear() - 1); label = `Tahun ${y}`; filterFn = x => (x || '').startsWith(y);
-      } else if (l.includes('tahun ini') || l.includes('setahun')) {
-        const y = today.slice(0, 4); label = `Tahun ${y}`; filterFn = x => (x || '').startsWith(y);
-      }
-
-      const list = state.transactions.filter(t => filterFn(t.date));
-      const inc = list.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
-      const exp = list.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
-      const catMap = {};
-      list.filter(t => t.type === 'expense').forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount); });
-      const topCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 3);
-
-      let html = `Berikut rekap keuangan <b>${label}</b>:<br><br>` +
-        `• Pemasukan: <b class="text-emerald-600">${formatRupiah(inc)}</b><br>` +
-        `• Pengeluaran: <b class="text-rose-600">${formatRupiah(exp)}</b><br>` +
-        `• Selisih bersih: <b>${inc - exp >= 0 ? '+' : ''}${formatRupiah(inc - exp)}</b><br>` +
-        `• Total transaksi: <b>${list.length}</b><br>`;
-      if (topCats.length) {
-        html += `<br><b>Kategori pengeluaran terbesar:</b><br>` + topCats.map((c, i) => `${i + 1}. ${escapeHTML(c[0])}: ${formatRupiah(c[1])}`).join('<br>');
-      }
-      return html;
-    }
-
-    function processUserChat(text) {
-      addUserMessage(text);
-      showTyping();
-      setTimeout(() => {
-        removeTyping();
-        const l = text.toLowerCase().trim();
-
-        // Konfirmasi transaksi pending
-        if (pendingTransactions && /^(iya|ya|simpan|ok|oke|gas|setuju|lanjut)/i.test(l)) {
-          confirmPendingTx();
-          return;
-        }
-        if (pendingTransactions && /^(tidak|batal|batalkan|jangan|ga|gak)/i.test(l)) {
-          cancelPendingTx();
-          return;
-        }
-
-        // Permintaan rekap / laporan / tabungan
-        if (/rekap|laporan|berapa|total|ringkas|bandingkan|tabungan/i.test(l)) {
-          addBotMessage(buildRecapResponse(text));
-          return;
-        }
-
-        // Deteksi transaksi dari kalimat bebas
-        const detected = extractTransactionsFromText(text);
-        if (detected.length > 0) {
-          pendingTransactions = detected;
-          const totalIn = detected.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
-          const totalOut = detected.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-          let html = `Siap! Saya menemukan <b>${detected.length} transaksi</b>:<br><br>` +
-            detected.map(t => `• ${escapeHTML(t.note)} (${t.type === 'income' ? 'Masuk' : 'Keluar'}): <b>${formatRupiah(t.amount)}</b>`).join('<br>') +
-            `<br><br>${totalOut > 0 ? `Total pengeluaran: <b class="text-rose-600">${formatRupiah(totalOut)}</b><br>` : ''}${totalIn > 0 ? `Total pemasukan: <b class="text-emerald-600">${formatRupiah(totalIn)}</b><br>` : ''}` +
-            (totalIn > 0 && totalOut > 0 ? `Selisih bersih: <b>${totalIn - totalOut >= 0 ? '+' : ''}${formatRupiah(totalIn - totalOut)}</b><br>` : '') +
-            `<br>Mau saya simpan ke Dompet SAKUDAY?`;
-          const card = `<div class="flex gap-2 mt-3"><button onclick="confirmPendingTx()" class="tap-btn flex-1 py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Simpan</button><button onclick="cancelPendingTx()" class="tap-btn flex-1 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Batal</button></div>`;
-          addBotMessage(html, card);
-          return;
-        }
-
-        addBotMessage("Saya belum menemukan nominal transaksi atau permintaan laporan di pesanmu. Coba ketik seperti: <i>\"jajan bakso 15rb\"</i> atau <i>\"rekap minggu ini\"</i>.");
-      }, 450);
-    }
-
-    async function confirmPendingTx() {
-      if (!pendingTransactions || pendingTransactions.length === 0) return;
-      const batch = [...pendingTransactions];
-      pendingTransactions = null;
-      batch.forEach(t => state.transactions.push(t));
-      saveLocal();
-      renderAll();
-      addBotMessage(`Berhasil menyimpan <b>${batch.length} transaksi</b> ke Dompet SAKUDAY! Saldo dan laporan sudah otomatis diperbarui.`);
-      showToast(`${batch.length} transaksi dari SIFA tersimpan`);
-      await apiCall('addTransactionsBatch', batch);
-    }
-
-    function cancelPendingTx() {
-      pendingTransactions = null;
-      addBotMessage("Oke, transaksi dibatalkan dan tidak disimpan ke Dompet.");
     }
 
     // ---------- INISIALISASI ----------
-    async function retryInitialLoad() {
-      const status = document.getElementById('loaderStatusText');
-      const bar = document.getElementById('loaderProgressBar');
-      const retryBtn = document.getElementById('loaderRetryBtn');
-      status.textContent = 'Menghubungkan ulang...';
-      bar.classList.remove('hidden');
-      retryBtn.classList.add('hidden');
-      await syncAllData();
-      document.getElementById('splashScreen').classList.add('hide');
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', () => {
       if (localStorage.getItem('sakuday_theme') === 'dark') {
         document.documentElement.classList.add('dark');
         document.getElementById('themeIcon').setAttribute('data-lucide', 'sun');
       }
-      try { const ch = JSON.parse(localStorage.getItem('sakuday_chat_history') || '[]'); if (Array.isArray(ch)) chatHistory = ch; } catch (e) {}
+      if (window.Lenis && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        lenisInstance = new Lenis({ autoRaf: true });
+      }
       loadLocal();
-      restoreTimerPersist();
       updateClockWIB();
       setInterval(updateClockWIB, 1000);
+      startHeroMorph();
       renderAll();
       switchTab('dashboard');
-      startTextMorph();
-      initSplitRevealObserver();
 
-      const revealApp = () => {
-        document.getElementById('splashScreen').classList.add('hide');
-        // Jalankan GSAP & Text Scramble SETELAH splash screen hilang agar animasi terlihat
-        initMotionStack();
-        document.querySelectorAll('.scramble-text').forEach(applyTextScramble);
-      };
+      // Hilangkan Splash Screen dengan cepat
+      setTimeout(() => {
+        const s = document.getElementById('splashScreen');
+        if (s) s.classList.add('hide');
+      }, 450);
 
-      if (isApiConfigured) {
-        await syncAllData();
-        revealApp();
-      } else {
-        setTimeout(revealApp, 350);
-      }
+      if (isApiConfigured) syncAllData();
     });
   </script>
 </body>
