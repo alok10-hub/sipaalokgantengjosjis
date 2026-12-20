@@ -27,11 +27,11 @@
      * =========================================================================
      * KONFIGURASI UTAMA API GOOGLE APPS SCRIPT
      * Tempel URL Web App deployment dari Google Apps Script di bawah ini.
-     * Jika dibiarkan placeholder, aplikasi otomatis berjalan dalam Mode Lokal
-     * (localStorage) sehingga tetap dapat diuji coba tanpa error.
      * =========================================================================
      */
-    const API_URL = "https://script.google.com/macros/s/AKfycbyuQ2z1FlCma0RG9zVEHuEM0Vsbk23Ro6tXu8YJsRQ2xPSHGYtpB_PkeIt5TzDkOMAI/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyuQ2z1FlCma0RG9zVEHuEM0Vsbk23Ro6tXu8YJsRQ2xPSHGYtpB_PkEit5TzDkOMAI/exec";
+    const API_URL = SCRIPT_URL; // Alias kompatibilitas
+    const OFFICIAL_LOGO_URL = "https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg";
 
     tailwind.config = {
       darkMode: 'class',
@@ -54,15 +54,32 @@
     body {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: 120px;
+      padding-bottom: calc(155px + env(safe-area-inset-bottom, 0px));
     }
-
-    /* Splash Screen Identitas SAKUDAY */
+    /* Transisi Section dengan durasi lebih terasa (1.2s) */
+    .view-section { animation: fadeSlide 0.65s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Animasi stagger kartu setiap kali menu dibuka (1.2 - 1.6 detik) */
+    .menu-enter-card {
+      animation: menuCardEnter 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--card-idx, 0) * 110ms);
+    }
+    @keyframes menuCardEnter {
+      0% { opacity: 0; transform: translateY(22px) scale(0.98); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
     #splashScreen {
-      position: fixed; inset: 0; z-index: 120;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-      color: #fff;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 50%, #6d28d9 100%);
+      color: #ffffff;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -71,14 +88,70 @@
       0% { opacity: 0; transform: scale(0.75) translateY(16px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
+    .loader-bar {
+      width: 140px; height: 4px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25); overflow: hidden;
+    }
+    .loader-bar-fill {
+      width: 45%; height: 100%; border-radius: 99px; background: #fff;
+      animation: loaderSlide 1.2s ease-in-out infinite;
+    }
+    @keyframes loaderSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
 
-    /* Efek Glassmorphism untuk Bottom Bar */
-    .glass-bar {
+    /* Curved Cutout / Concave Floating Bottom Navigation */
+    .curved-nav-shell {
+      position: relative;
       background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 14px 40px -10px rgba(15, 23, 42, 0.18);
+      /* Cekungan melengkung di bagian tengah atas */
+      -webkit-mask-image: radial-gradient(circle 36px at 50% 0%, transparent 0, transparent 35px, black 36px);
+      mask-image: radial-gradient(circle 36px at 50% 0%, transparent 0, transparent 35px, black 36px);
+    }
+    .dark .curved-nav-shell {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 40px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Sine Wave Text Animation */
+    .sine-char {
+      display: inline-block;
+      animation: sineWave 2.6s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.06s);
+    }
+    @keyframes sineWave {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Split Reveal Animation (via Intersection Observer) */
+    .split-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(4px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+    }
+    .split-reveal-active .split-word {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+    /* Animasi tambahan agar efek split-reveal langsung terlihat jelas */
+    .split-reveal {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .split-reveal.split-reveal-active {
+      opacity: 1;
+      transform: translateY(0);
     }
     .dark .glass-bar {
       background: rgba(15, 23, 42, 0.84);
@@ -176,26 +249,22 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
 
-  <!-- SVG FILTER UNTUK GOOEY EFFECT -->
-  <svg xmlns="http://www.w3.org/2000/svg" version="1.1" class="hidden" aria-hidden="true">
-    <defs>
-      <filter id="gooey">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
-        <feColorMatrix in="blur" mode="matrix"
-          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
-        <feBlend in="SourceGraphic" in2="goo" />
-      </filter>
-    </defs>
-  </svg>
-
-  <!-- SPLASH SCREEN -->
+  <!-- BRANDED LOADER SCREEN -->
   <div id="splashScreen">
-    <div class="splash-logo flex flex-col items-center gap-3">
-      <div class="w-16 h-16 rounded-2xl bg-white text-brand-700 flex items-center justify-center text-3xl font-extrabold shadow-2xl">
-        S
+    <div class="splash-logo flex flex-col items-center gap-3 px-6 text-center">
+      <div class="w-20 h-20 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-2xl overflow-hidden">
+        <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg"
+             alt="Logo SAKUDAY"
+             class="w-full h-full object-cover rounded-xl"
+             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden text-brand-700 text-3xl font-extrabold">S</span>
       </div>
       <div class="text-2xl font-extrabold tracking-tight">SAKUDAY</div>
-      <p class="text-indigo-100 text-xs font-medium tracking-wide">with SIFA AI Finance Assistant</p>
+      <p id="loaderStatusText" class="text-indigo-100 text-xs font-medium tracking-wide">Menyiapkan SAKUDAY...</p>
+      <div id="loaderProgressBar" class="loader-bar mt-1"><div class="loader-bar-fill"></div></div>
+      <button id="loaderRetryBtn" onclick="retryInitialLoad()" class="hidden mt-2 px-4 py-2 rounded-xl bg-white text-brand-700 text-xs font-bold shadow-lg tap-btn">
+        Coba Lagi
+      </button>
     </div>
   </div>
 
@@ -203,11 +272,15 @@
   <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center text-white font-extrabold shadow-sm">
-          S
+        <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 p-0.5 flex items-center justify-center shadow-sm overflow-hidden border border-slate-200/70 dark:border-slate-700">
+          <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg"
+               alt="SAKUDAY"
+               class="w-full h-full object-cover rounded-[10px]"
+               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden text-brand-600 font-extrabold text-sm">S</span>
         </div>
         <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">SAKUDAY</h1>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-slate-900 dark:text-white scramble-text" data-text="SAKUDAY">SAKUDAY</h1>
           <p id="syncStatusText" class="text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1 mt-0.5">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> Mode Lokal (Siap API)
           </p>
@@ -242,7 +315,7 @@
           <div>
             <p id="greetingDate" class="text-indigo-100 text-xs sm:text-sm font-medium mb-1">Memuat tanggal...</p>
             <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Pagi!</h2>
-            <p class="text-indigo-100 text-xs sm:text-sm mt-1.5 font-medium">
+            <p class="text-indigo-100 text-xs sm:text-sm mt-1.5 font-medium split-reveal">
               <span id="textMorphTarget" class="morph-wrap">Atur Keuanganmu.</span>
             </p>
           </div>
@@ -597,52 +670,69 @@
   </main>
 
   <!-- FOOTER BRANDING SIFA -->
-  <footer class="max-w-5xl w-full mx-auto px-4 pt-6 pb-8 text-center border-t border-slate-200/60 dark:border-slate-800/60">
+  <footer class="max-w-5xl w-full mx-auto px-4 pt-8 pb-24 text-center border-t border-slate-200/60 dark:border-slate-800/60">
     <div class="sifa-wordmark text-sm font-extrabold text-slate-700 dark:text-slate-300 uppercase cursor-default select-none">SIFA</div>
     <p class="text-[11px] text-slate-400 mt-1">Powered by SIFA • SAKUDAY Personal Life Management</p>
   </footer>
 
+  <!-- SVG FILTER GOOEY -->
+  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <filter id="gooey">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="gooey" />
+        <feComposite in="SourceGraphic" in2="gooey" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+
   <!-- FLOATING GOOEY CHATBOT BUTTON (SIFA AI) -->
-  <div class="fixed bottom-24 right-4 z-40">
-    <button onclick="openChatDrawer()" title="SIFA AI Finance Assistant" class="gooey-wrap relative w-14 h-14 flex items-center justify-center focus:outline-none">
-      <span class="gooey-bubble gooey-bubble-1 absolute w-5 h-5 rounded-full bg-brand-500"></span>
-      <span class="gooey-bubble gooey-bubble-2 absolute w-5 h-5 rounded-full bg-violet-500"></span>
-      <span class="gooey-bubble gooey-bubble-3 absolute w-4 h-4 rounded-full bg-indigo-400"></span>
-      <span class="relative z-10 w-14 h-14 rounded-full bg-gradient-to-br from-brand-600 to-violet-600 text-white flex items-center justify-center shadow-xl border-2 border-white dark:border-slate-900">
-        <i data-lucide="sparkles" class="w-6 h-6"></i>
-      </span>
+  <div class="fixed bottom-28 right-4 z-40 gooey-wrap">
+    <span class="gooey-bubble gooey-bubble-1 absolute inset-0 m-auto w-8 h-8 rounded-full bg-brand-500/80 pointer-events-none"></span>
+    <span class="gooey-bubble gooey-bubble-2 absolute inset-0 m-auto w-7 h-7 rounded-full bg-violet-500/80 pointer-events-none"></span>
+    <span class="gooey-bubble gooey-bubble-3 absolute inset-0 m-auto w-6 h-6 rounded-full bg-indigo-400/80 pointer-events-none"></span>
+    <button onclick="openChatDrawer()" title="SIFA AI Finance Assistant" aria-label="Buka SIFA AI" class="tap-btn relative w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-xl flex items-center justify-center border-2 border-white/80 dark:border-slate-800">
+      <i data-lucide="sparkles" class="w-6 h-6"></i>
     </button>
   </div>
 
-  <!-- GLASSMORPHISM BOTTOM BAR -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg">
-    <div class="glass-bar rounded-3xl px-2 py-2 flex items-center justify-around relative">
-      <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400">
-        <i data-lucide="wallet" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold mt-1">Dompet</span>
-      </button>
-
-      <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400">
-        <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold mt-1">Jadwal</span>
-      </button>
-
-      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tap-btn -mt-7 flex flex-col items-center justify-center group">
+  <!-- CURVED CUTOUT / CONCAVE FLOATING BOTTOM BAR -->
+  <nav class="fixed left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg" style="bottom: calc(14px + env(safe-area-inset-bottom, 0px));">
+    <div class="relative flex items-center justify-center">
+      <!-- Floating Center Button (Di Atas Cekungan) -->
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" aria-label="Dashboard Hari Ini" class="nav-btn tap-btn absolute -top-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center justify-center group">
         <div class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 via-indigo-600 to-violet-700 text-white flex items-center justify-center center-fab-shadow border-4 border-white dark:border-slate-900 group-hover:scale-105 transition">
           <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         </div>
-        <span class="text-[10px] font-bold mt-1 text-brand-600 dark:text-brand-400">Hari Ini</span>
       </button>
 
-      <button onclick="switchTab('goals')" id="nav-goals" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400">
-        <i data-lucide="target" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold mt-1">Target</span>
-      </button>
+      <!-- Bar Kaca Dengan Cekungan (Cutout) -->
+      <div class="curved-nav-shell w-full rounded-3xl px-2 py-2.5 flex items-center justify-around relative z-10">
+        <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-1">Dompet</span>
+        </button>
 
-      <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400">
-        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold mt-1">Laporan</span>
-      </button>
+        <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-1">Jadwal</span>
+        </button>
+
+        <!-- Spacer untuk area cekungan tengah -->
+        <div class="w-16 flex flex-col items-center justify-end pt-5 pointer-events-none">
+          <span class="text-[10px] font-bold text-brand-600 dark:text-brand-400">Hari Ini</span>
+        </div>
+
+        <button onclick="switchTab('goals')" id="nav-goals" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <i data-lucide="target" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-1">Target</span>
+        </button>
+
+        <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn tap-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl text-slate-500 dark:text-slate-400">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-1">Laporan</span>
+        </button>
+      </div>
     </div>
   </nav>
 
@@ -830,18 +920,62 @@
       }, 2800);
     }
 
+    // ---------- ADVANCED TEXT ANIMATIONS (SINE WAVE, SPLIT REVEAL, SCRAMBLE) ----------
+    function applySineWave(el, text) {
+      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (el) el.textContent = text;
+        return;
+      }
+      el.innerHTML = Array.from(text).map((ch, idx) =>
+        ch === ' ' ? ' ' : `<span class="sine-char" style="--i:${idx}">${escapeHTML(ch)}</span>`
+      ).join('');
+    }
+
+    function applyTextScramble(el) {
+      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const target = el.getAttribute('data-text') || el.textContent;
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let frame = 0;
+      const total = target.length * 3;
+      const iv = setInterval(() => {
+        el.textContent = target.split('').map((c, idx) => {
+          if (c === ' ') return ' ';
+          return idx < Math.floor(frame / 3) ? c : chars[Math.floor(Math.random() * chars.length)];
+        }).join('');
+        frame++;
+        if (frame > total) {
+          el.textContent = target;
+          clearInterval(iv);
+        }
+      }, 28);
+    }
+
+    function initSplitRevealObserver() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const targets = document.querySelectorAll('.split-reveal');
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('split-reveal-active');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      targets.forEach(t => obs.observe(t));
+    }
+
     // ---------- LENIS + GSAP ----------
     function initMotionStack() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (typeof Lenis === 'function') {
+      if (typeof Lenis === 'function' && !lenisInstance) {
         lenisInstance = new Lenis({ duration: 1.0, smoothWheel: true, prevent: node => node.hasAttribute && node.hasAttribute('data-lenis-prevent') });
         function raf(time) { lenisInstance.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
       }
       if (typeof gsap === 'object') {
         if (typeof ScrollTrigger === 'object') gsap.registerPlugin(ScrollTrigger);
-        gsap.from('.gsap-reveal', { y: 18, opacity: 0, duration: 0.6, ease: 'power3.out' });
-        gsap.from('.gsap-card', { y: 16, opacity: 0, duration: 0.5, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' });
+        gsap.fromTo('.gsap-reveal', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity' });
+        gsap.fromTo('.gsap-card', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' });
       }
     }
 
@@ -859,7 +993,24 @@
     // ---------- NAVIGASI ----------
     function switchTab(tabName) {
       document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeSection = document.getElementById(`view-${tabName}`);
+      activeSection.classList.remove('hidden');
+
+      // Re-trigger animasi 1.2 - 1.5 detik pada setiap kartu & heading saat menu dibuka
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const animTargets = activeSection.querySelectorAll('.gsap-reveal, .gsap-card, .bg-white, .bg-gradient-to-br, .bg-gradient-to-r');
+        animTargets.forEach((el, idx) => {
+          el.classList.remove('menu-enter-card');
+          void el.offsetWidth; // Force reflow agar animasi selalu terulang mulus
+          el.style.setProperty('--card-idx', Math.min(idx, 6));
+          el.classList.add('menu-enter-card');
+        });
+        const heading = activeSection.querySelector('h2');
+        if (heading && !heading.getAttribute('data-text')) {
+          heading.setAttribute('data-text', heading.textContent.trim());
+        }
+        if (heading && heading.id !== 'greetingText') applyTextScramble(heading);
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.id === 'nav-dashboard') return;
@@ -945,7 +1096,12 @@
       else if (hour >= 11 && hour < 15) greet = 'Selamat Siang';
       else if (hour >= 15 && hour < 18) greet = 'Selamat Sore';
 
-      document.getElementById('greetingText').textContent = `${greet}!`;
+      const greetEl = document.getElementById('greetingText');
+      const fullGreet = `${greet}!`;
+      if (greetEl.getAttribute('data-current') !== fullGreet) {
+        greetEl.setAttribute('data-current', fullGreet);
+        applySineWave(greetEl, fullGreet);
+      }
       document.getElementById('greetingDate').textContent = formatDateIndo(getWIBDateObj());
       document.getElementById('liveClockWIB').textContent = wibTime;
 
@@ -1670,7 +1826,18 @@
     }
 
     // ---------- INISIALISASI ----------
-    window.addEventListener('DOMContentLoaded', () => {
+    async function retryInitialLoad() {
+      const status = document.getElementById('loaderStatusText');
+      const bar = document.getElementById('loaderProgressBar');
+      const retryBtn = document.getElementById('loaderRetryBtn');
+      status.textContent = 'Menghubungkan ulang...';
+      bar.classList.remove('hidden');
+      retryBtn.classList.add('hidden');
+      await syncAllData();
+      document.getElementById('splashScreen').classList.add('hide');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       if (localStorage.getItem('sakuday_theme') === 'dark') {
         document.documentElement.classList.add('dark');
         document.getElementById('themeIcon').setAttribute('data-lucide', 'sun');
@@ -1683,9 +1850,21 @@
       renderAll();
       switchTab('dashboard');
       startTextMorph();
-      initMotionStack();
-      if (isApiConfigured) syncAllData();
-      setTimeout(() => document.getElementById('splashScreen').classList.add('hide'), 600);
+      initSplitRevealObserver();
+
+      const revealApp = () => {
+        document.getElementById('splashScreen').classList.add('hide');
+        // Jalankan GSAP & Text Scramble SETELAH splash screen hilang agar animasi terlihat
+        initMotionStack();
+        document.querySelectorAll('.scramble-text').forEach(applyTextScramble);
+      };
+
+      if (isApiConfigured) {
+        await syncAllData();
+        revealApp();
+      } else {
+        setTimeout(revealApp, 350);
+      }
     });
   </script>
 </body>
