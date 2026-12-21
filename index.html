@@ -29,7 +29,7 @@
      * Tempel URL Web App (/exec) dari Google Apps Script Anda di bawah ini.
      * =========================================================================
      */
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynKq3x2xr_YgOyob-LU62Y2NLkwczazGpxAR-t7SBZDibw8GY5mYF6BtNP-C7RTIEs/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwe3qxm7K-hfhYVIbXBBJHzZqNZ20_Ec-bzisPoIpFtXBH8B-F4eaKB3UMzEowcXoJX/exec";
     const API_URL = SCRIPT_URL;
     const OFFICIAL_LOGO = "https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg";
 
@@ -40,9 +40,9 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             brand: {
-              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe',
-              300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1',
-              600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81'
+              50: '#F2F4F6', 100: '#F2F4F6', 200: '#DCE6EE',
+              300: '#C5D7E5', 400: '#AFC9DC', 500: '#AFC9DC',
+              600: '#AFC9DC', 700: '#9BB9D0', 800: '#87A9C4', 900: '#7297B5'
             }
           }
         }
@@ -56,6 +56,7 @@
       -webkit-tap-highlight-color: transparent;
       padding-bottom: 140px;
       overflow-x: hidden;
+      background-color: #F2F4F6;
     }
 
     /* Branded Splash Screen (Fixed Overlay agar tidak ada ruang kosong di atas header) */
@@ -66,8 +67,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 50%, #6d28d9 100%);
-      color: #ffffff;
+      background: linear-gradient(135deg, #AFC9DC 0%, #F2F4F6 100%);
+      color: #1e293b;
       transition: opacity 0.28s ease, visibility 0.28s ease;
     }
     #splashScreen.hide {
@@ -81,6 +82,46 @@
     @keyframes splashPop {
       from { opacity: 0; transform: scale(0.82); }
       to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Halaman Login 4 PIN */
+    #pinLoginOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #AFC9DC 0%, #F2F4F6 100%);
+      color: #1e293b;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #pinLoginOverlay.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 2px solid rgba(30, 41, 59, 0.35);
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+    .pin-dot.filled {
+      background: #AFC9DC;
+      border-color: #1e293b;
+      transform: scale(1.15);
+      box-shadow: 0 0 12px rgba(175, 201, 220, 0.9);
+    }
+    .pin-shake {
+      animation: pinShake 0.4s ease;
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
     }
 
     /* Transisi Section cepat & responsif */
@@ -104,19 +145,19 @@
 
     /* Curved Cutout Glassmorphism Bottom Navigation */
     .glass-bar {
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(242, 244, 246, 0.88);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 12px 40px -10px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(175, 201, 220, 0.7);
+      box-shadow: 0 12px 40px -10px rgba(175, 201, 220, 0.5);
     }
     .dark .glass-bar {
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.55);
+      background: rgba(175, 201, 220, 0.22);
+      border: 1px solid rgba(175, 201, 220, 0.4);
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.35);
     }
     .center-fab-shadow {
-      box-shadow: 0 12px 26px -6px rgba(79, 70, 229, 0.6);
+      box-shadow: 0 12px 26px -6px rgba(175, 201, 220, 0.9);
     }
 
     /* Gooey SVG Effect untuk Floating AI Button */
@@ -124,7 +165,7 @@
     .bubble-btn { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .bubble-btn:hover { transform: scale(1.08); }
 
-    /* Sine Wave Text Animation (ringan & halus) */
+    /* Sine Wave Text Animation */
     .wave-char {
       display: inline-block;
       animation: sineWave 2.4s ease-in-out infinite;
@@ -138,8 +179,8 @@
     /* Scrollbar & Utilitas */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    ::-webkit-scrollbar-thumb { background: #AFC9DC; border-radius: 99px; }
+    .dark ::-webkit-scrollbar-thumb { background: #AFC9DC; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -152,7 +193,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
+<body class="bg-[#F2F4F6] text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
   <!-- SVG Filter untuk Efek Gooey -->
   <svg width="0" height="0" class="hidden" aria-hidden="true">
@@ -169,24 +210,66 @@
   <!-- BRANDED SPLASH SCREEN -->
   <div id="splashScreen">
     <div class="text-center splash-logo px-6">
-      <div class="w-20 h-20 mx-auto rounded-3xl overflow-hidden border-2 border-white/40 shadow-2xl bg-white/10 mb-4 flex items-center justify-center">
+      <div class="w-20 h-20 mx-auto rounded-3xl overflow-hidden border-2 border-[#AFC9DC] shadow-2xl bg-[#F2F4F6] mb-4 flex items-center justify-center">
         <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg" alt="SAKUDAY"
           class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
-        <span class="hidden text-3xl font-extrabold text-white">S</span>
+        <span class="hidden text-3xl font-extrabold text-slate-800">S</span>
       </div>
-      <h1 class="text-2xl font-extrabold tracking-tight">SAKUDAY</h1>
-      <p class="text-xs text-indigo-100 mt-1">Menyiapkan Harimu...</p>
-      <div class="w-32 h-1 bg-white/20 rounded-full mx-auto mt-4 overflow-hidden">
-        <div class="h-full bg-white rounded-full animate-pulse w-2/3"></div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-800">SAKUDAY</h1>
+      <p class="text-xs text-slate-600 mt-1">Menyiapkan Harimu...</p>
+      <div class="w-32 h-1 bg-white/60 rounded-full mx-auto mt-4 overflow-hidden">
+        <div class="h-full bg-[#AFC9DC] rounded-full animate-pulse w-2/3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN LOGIN 4 PIN (WAJIB SEBELUM MASUK) -->
+  <div id="pinLoginOverlay" class="p-4">
+    <div class="w-full max-w-xs bg-[#F2F4F6]/90 backdrop-blur-xl border border-[#AFC9DC] rounded-3xl p-6 shadow-2xl text-center">
+      <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border-2 border-[#AFC9DC] shadow-lg bg-white mb-3 flex items-center justify-center">
+        <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg" alt="SAKUDAY"
+          class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden text-2xl font-extrabold text-slate-800">S</span>
+      </div>
+      <h2 class="text-lg font-extrabold tracking-tight text-slate-800">SAKUDAY LOCK</h2>
+      <p class="text-[11px] text-slate-600 mt-0.5 mb-5">Masukkan 4 digit PIN untuk melanjutkan</p>
+
+      <!-- 4 Dot Indikator -->
+      <div id="pinDotsWrap" class="flex items-center justify-center gap-4 mb-4">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <!-- Pesan Validasi PIN -->
+      <p id="pinMessage" class="text-xs font-bold min-h-[2.25rem] flex items-center justify-center px-2 mb-4 text-slate-700"></p>
+
+      <!-- Keypad Numerik -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" onclick="pressPinDigit('1')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">1</button>
+        <button type="button" onclick="pressPinDigit('2')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">2</button>
+        <button type="button" onclick="pressPinDigit('3')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">3</button>
+        <button type="button" onclick="pressPinDigit('4')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">4</button>
+        <button type="button" onclick="pressPinDigit('5')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">5</button>
+        <button type="button" onclick="pressPinDigit('6')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">6</button>
+        <button type="button" onclick="pressPinDigit('7')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">7</button>
+        <button type="button" onclick="pressPinDigit('8')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">8</button>
+        <button type="button" onclick="pressPinDigit('9')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">9</button>
+        <button type="button" onclick="clearPinInput()" class="h-12 rounded-2xl bg-[#AFC9DC]/30 hover:bg-[#AFC9DC]/60 active:scale-95 text-xs font-bold text-slate-700 transition">Hapus</button>
+        <button type="button" onclick="pressPinDigit('0')" class="h-12 rounded-2xl bg-[#AFC9DC]/50 hover:bg-[#AFC9DC] text-slate-800 active:scale-95 font-bold text-lg transition">0</button>
+        <button type="button" onclick="backspacePinDigit()" class="h-12 rounded-2xl bg-[#AFC9DC]/30 hover:bg-[#AFC9DC]/60 active:scale-95 flex items-center justify-center text-slate-700 transition">
+          <i data-lucide="delete" class="w-5 h-5"></i>
+        </button>
       </div>
     </div>
   </div>
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70">
+  <header class="sticky top-0 z-30 bg-[#F2F4F6]/90 dark:bg-slate-900/85 backdrop-blur-md border-b border-[#AFC9DC]/40 dark:border-slate-800/70">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl overflow-hidden bg-gradient-to-br from-brand-500 to-indigo-700 flex items-center justify-center text-white font-extrabold shadow-sm shrink-0">
+        <div class="w-9 h-9 rounded-xl overflow-hidden bg-[#AFC9DC] flex items-center justify-center text-slate-800 font-extrabold shadow-sm shrink-0">
           <img src="https://cdn.phototourl.com/anon/2026-12-15-58cff362-1138-4e7d-bde4-7e185f602669.jpg" alt="Logo"
             class="w-full h-full object-cover" onerror="this.style.display='none';this.parentElement.textContent='S';">
         </div>
@@ -199,15 +282,15 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="headerTimerBadge" onclick="switchTab('schedule')" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800">
+        <button id="headerTimerBadge" onclick="switchTab('schedule')" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F4F6] dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold border border-[#AFC9DC]">
           <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
           <span id="headerTimerTime">00:00</span>
         </button>
 
-        <button onclick="syncAllData()" title="Sinkronisasi Data" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+        <button onclick="syncAllData()" title="Sinkronisasi Data" class="p-2.5 rounded-xl hover:bg-[#AFC9DC]/30 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
           <i data-lucide="refresh-cw" id="syncIcon" class="w-4 h-4"></i>
         </button>
-        <button onclick="toggleDarkMode()" title="Ganti Tema" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+        <button onclick="toggleDarkMode()" title="Ganti Tema" class="p-2.5 rounded-xl hover:bg-[#AFC9DC]/30 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
           <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
         </button>
       </div>
@@ -219,33 +302,33 @@
 
     <!-- 1. DASHBOARD HARI INI -->
     <section id="view-dashboard" class="view-section space-y-5">
-      <div class="gsap-card relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-indigo-600 to-violet-700 text-white p-6 shadow-lg">
+      <div class="gsap-card relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#AFC9DC] to-[#F2F4F6] text-slate-800 p-6 shadow-lg border border-[#AFC9DC]/60">
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p id="greetingDate" class="text-indigo-100 text-xs sm:text-sm font-medium mb-1">Memuat tanggal...</p>
-            <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Pagi!</h2>
-            <p id="heroMorphText" class="text-indigo-100/90 text-xs sm:text-sm mt-1 font-medium">Atur Keuanganmu. Kelola Harimu.</p>
+            <p id="greetingDate" class="text-slate-600 text-xs sm:text-sm font-medium mb-1">Memuat tanggal...</p>
+            <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Selamat Pagi!</h2>
+            <p id="heroMorphText" class="text-slate-700 text-xs sm:text-sm mt-1 font-medium">Atur Keuanganmu. Kelola Harimu.</p>
           </div>
-          <div class="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
-            <div class="text-[11px] uppercase tracking-wider text-indigo-100 font-semibold">Waktu WIB</div>
-            <div id="liveClockWIB" class="text-2xl sm:text-3xl font-mono font-bold tracking-wider">00:00:00</div>
+          <div class="bg-white/60 backdrop-blur-md border border-[#AFC9DC] rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
+            <div class="text-[11px] uppercase tracking-wider text-slate-600 font-semibold">Waktu WIB</div>
+            <div id="liveClockWIB" class="text-2xl sm:text-3xl font-mono font-bold tracking-wider text-slate-900">00:00:00</div>
           </div>
         </div>
-        <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-white/40 rounded-full blur-2xl pointer-events-none"></div>
       </div>
 
       <!-- Ringkasan Keuangan -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo Saat Ini</span>
-            <span class="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+            <span class="p-1.5 rounded-lg bg-[#F2F4F6] dark:bg-slate-800 text-slate-700 dark:text-slate-200"><i data-lucide="wallet" class="w-4 h-4"></i></span>
           </div>
           <div id="dashBalance" class="text-xl font-extrabold text-slate-900 dark:text-white">Rp 0</div>
           <p class="text-[11px] text-slate-400 mt-1">Akumulasi bersih seluruh transaksi</p>
         </div>
 
-        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pemasukan Hari Ini</span>
             <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
@@ -254,7 +337,7 @@
           <p class="text-[11px] text-slate-400 mt-1">Total dana masuk hari ini</p>
         </div>
 
-        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pengeluaran Hari Ini</span>
             <span class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400"><i data-lucide="trending-down" class="w-4 h-4"></i></span>
@@ -265,43 +348,43 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-brand-500"></i> Jadwal Hari Ini</h3>
-            <button onclick="switchTab('schedule')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Lihat semua</button>
+            <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-[#AFC9DC]"></i> Jadwal Hari Ini</h3>
+            <button onclick="switchTab('schedule')" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:underline">Lihat semua</button>
           </div>
           <div id="dashScheduleList" class="space-y-2.5"></div>
         </div>
 
-        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4 text-emerald-500"></i> Tugas Belum Selesai</h3>
-            <button onclick="switchTab('schedule')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Kelola</button>
+            <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4 text-[#AFC9DC]"></i> Tugas Belum Selesai</h3>
+            <button onclick="switchTab('schedule')" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:underline">Kelola</button>
           </div>
           <div id="dashTaskList" class="space-y-2.5"></div>
         </div>
 
-        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-amber-500"></i> Progress Target</h3>
-            <button onclick="switchTab('goals')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Detail</button>
+            <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-[#AFC9DC]"></i> Progress Target</h3>
+            <button onclick="switchTab('goals')" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:underline">Detail</button>
           </div>
           <div id="dashGoalList" class="space-y-3"></div>
         </div>
 
-        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="gsap-card bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm space-y-4">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-rose-500"></i> Pengingat Terdekat</h3>
-              <button onclick="switchTab('reports')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Atur</button>
+              <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-[#AFC9DC]"></i> Pengingat Terdekat</h3>
+              <button onclick="switchTab('reports')" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:underline">Atur</button>
             </div>
             <div id="dashReminderList" class="space-y-2"></div>
           </div>
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="pt-3 border-t border-[#F2F4F6] dark:border-slate-800">
             <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">Aktivitas Timer Hari Ini</h4>
-            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
-              <span class="text-xs font-medium flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4 text-brand-500"></i> Total Durasi Fokus</span>
-              <span id="dashTimerToday" class="text-sm font-extrabold text-brand-600 dark:text-brand-400">0 mnt</span>
+            <div class="flex items-center justify-between bg-[#F2F4F6] dark:bg-slate-800/60 p-3 rounded-xl">
+              <span class="text-xs font-medium flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4 text-[#AFC9DC]"></i> Total Durasi Fokus</span>
+              <span id="dashTimerToday" class="text-sm font-extrabold text-slate-800 dark:text-slate-200">0 mnt</span>
             </div>
           </div>
         </div>
@@ -331,60 +414,60 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="font-bold text-sm">Grafik Arus Kas</h3>
             <div class="flex items-center gap-2">
-              <select id="walletChartPeriod" onchange="renderWalletChart()" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <select id="walletChartPeriod" onchange="renderWalletChart()" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
                 <option value="all">Semua</option>
                 <option value="daily">Hari Ini</option>
                 <option value="weekly">Minggu Ini</option>
                 <option value="monthly" selected>Bulan Ini</option>
               </select>
-              <span id="walletTotalBalance" class="text-xs font-extrabold text-brand-600 dark:text-brand-400">Saldo: Rp 0</span>
+              <span id="walletTotalBalance" class="text-xs font-extrabold text-slate-700 dark:text-slate-300">Saldo: Rp 0</span>
             </div>
           </div>
           <div class="h-52 relative"><canvas id="walletChart"></canvas></div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
           <div>
             <h3 class="font-bold text-sm mb-3">Anggaran Bulanan</h3>
             <div class="flex justify-between text-xs mb-1.5">
               <span class="text-slate-500">Terpakai bulan ini</span>
               <span id="budgetUsedLabel" class="font-bold">Rp 0 / Rp 0</span>
             </div>
-            <div class="w-full bg-slate-100 dark:bg-slate-800 h-3 rounded-full overflow-hidden">
-              <div id="budgetBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+            <div class="w-full bg-[#F2F4F6] dark:bg-slate-800 h-3 rounded-full overflow-hidden">
+              <div id="budgetBar" class="h-full bg-[#AFC9DC] rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
           <div class="flex gap-2">
-            <input type="number" id="monthlyBudgetInput" placeholder="Atur batas anggaran" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <button onclick="saveMonthlyBudget()" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shrink-0">Simpan</button>
+            <input type="number" id="monthlyBudgetInput" placeholder="Atur batas anggaran" class="w-full px-3 py-2 rounded-xl text-xs bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#AFC9DC]">
+            <button onclick="saveMonthlyBudget()" class="px-3 py-2 rounded-xl bg-[#AFC9DC] text-slate-900 text-xs font-bold shrink-0">Simpan</button>
           </div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="piggy-bank" class="w-4 h-4 text-pink-500"></i> Target Menabung</h3>
-          <button onclick="openSavingModal()" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-xs font-bold hover:bg-brand-100 transition">+ Target Baru</button>
+          <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="piggy-bank" class="w-4 h-4 text-[#AFC9DC]"></i> Target Menabung</h3>
+          <button onclick="openSavingModal()" class="px-3 py-1.5 rounded-xl bg-[#F2F4F6] dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-[#AFC9DC] text-xs font-bold hover:bg-[#AFC9DC]/40 transition">+ Target Baru</button>
         </div>
         <div id="savingsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h3 class="font-bold text-sm">Riwayat Transaksi</h3>
           <div class="flex flex-wrap gap-2">
-            <input type="text" id="txSearch" oninput="renderWallet()" placeholder="Cari catatan..." class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <select id="txCategoryFilter" onchange="renderWallet()" class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <input type="text" id="txSearch" oninput="renderWallet()" placeholder="Cari catatan..." class="px-3 py-1.5 rounded-xl text-xs bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+            <select id="txCategoryFilter" onchange="renderWallet()" class="px-3 py-1.5 rounded-xl text-xs bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
               <option value="ALL">Semua Kategori</option>
             </select>
-            <input type="date" id="txDateFilter" onchange="renderWallet()" class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <input type="date" id="txDateFilter" onchange="renderWallet()" class="px-3 py-1.5 rounded-xl text-xs bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
           </div>
         </div>
-        <div id="transactionList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+        <div id="transactionList" class="divide-y divide-[#F2F4F6] dark:divide-slate-800"></div>
       </div>
     </section>
 
@@ -396,15 +479,15 @@
       </div>
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="switchSubTab('schedule', 'tab-sch')" id="btn-tab-sch" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shrink-0">Jadwal Kegiatan</button>
-        <button onclick="switchSubTab('schedule', 'tab-todo')" id="btn-tab-todo" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">To-Do List</button>
-        <button onclick="switchSubTab('schedule', 'tab-timer')" id="btn-tab-timer" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Timer Fokus</button>
+        <button onclick="switchSubTab('schedule', 'tab-sch')" id="btn-tab-sch" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#AFC9DC] text-slate-900 shrink-0">Jadwal Kegiatan</button>
+        <button onclick="switchSubTab('schedule', 'tab-todo')" id="btn-tab-todo" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-[#AFC9DC]/60 dark:border-slate-800 shrink-0">To-Do List</button>
+        <button onclick="switchSubTab('schedule', 'tab-timer')" id="btn-tab-timer" class="px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-[#AFC9DC]/60 dark:border-slate-800 shrink-0">Timer Fokus</button>
       </div>
 
       <div id="tab-sch" class="space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-sm">Daftar Jadwal (Senin - Minggu)</h3>
-          <button onclick="openScheduleModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5">
+          <button onclick="openScheduleModal()" class="px-3.5 py-2 rounded-xl bg-[#AFC9DC] text-slate-900 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="plus" class="w-4 h-4"></i> Kegiatan
           </button>
         </div>
@@ -412,31 +495,31 @@
       </div>
 
       <div id="tab-todo" class="hidden space-y-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex justify-between text-xs mb-1.5">
             <span class="font-semibold">Progress Penyelesaian Tugas</span>
-            <span id="todoProgressText" class="font-bold text-brand-600">0%</span>
+            <span id="todoProgressText" class="font-bold text-slate-700 dark:text-slate-300">0%</span>
           </div>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-            <div id="todoProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          <div class="w-full bg-[#F2F4F6] dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+            <div id="todoProgressBar" class="h-full bg-[#AFC9DC] transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex gap-2">
-            <select id="todoStatusFilter" onchange="renderTodos()" class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <select id="todoStatusFilter" onchange="renderTodos()" class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-[#AFC9DC]/60 dark:border-slate-800">
               <option value="ALL">Semua Status</option>
               <option value="PENDING">Belum Selesai</option>
               <option value="DONE">Selesai</option>
             </select>
-            <select id="todoPriorityFilter" onchange="renderTodos()" class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <select id="todoPriorityFilter" onchange="renderTodos()" class="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-900 border border-[#AFC9DC]/60 dark:border-slate-800">
               <option value="ALL">Semua Prioritas</option>
               <option value="Tinggi">Tinggi</option>
               <option value="Sedang">Sedang</option>
               <option value="Rendah">Rendah</option>
             </select>
           </div>
-          <button onclick="openTodoModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5">
+          <button onclick="openTodoModal()" class="px-3.5 py-2 rounded-xl bg-[#AFC9DC] text-slate-900 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="plus" class="w-4 h-4"></i> Tugas Baru
           </button>
         </div>
@@ -444,34 +527,34 @@
       </div>
 
       <div id="tab-timer" class="hidden space-y-5">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm text-center">
           <div class="flex flex-wrap justify-center gap-2 mb-6">
-            <button onclick="setTimerPreset('Belajar', 25)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400">Belajar (25m)</button>
-            <button onclick="setTimerPreset('Gym', 45)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">Gym (45m)</button>
-            <button onclick="setTimerPreset('Kerja', 50)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">Kerja (50m)</button>
+            <button onclick="setTimerPreset('Belajar', 25)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F2F4F6] text-slate-800 border border-[#AFC9DC]">Belajar (25m)</button>
+            <button onclick="setTimerPreset('Gym', 45)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F2F4F6] text-slate-800 border border-[#AFC9DC]">Gym (45m)</button>
+            <button onclick="setTimerPreset('Kerja', 50)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F2F4F6] text-slate-800 border border-[#AFC9DC]">Kerja (50m)</button>
           </div>
 
           <div class="flex items-center justify-center gap-2 mb-4 max-w-xs mx-auto">
-            <input type="text" id="timerActivityName" value="Belajar" class="w-2/3 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold text-center" placeholder="Nama aktivitas">
-            <input type="number" id="timerMinutesInput" value="25" min="1" max="240" class="w-1/3 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-center" placeholder="Menit">
+            <input type="text" id="timerActivityName" value="Belajar" class="w-2/3 px-3 py-2 rounded-xl text-xs bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700 font-semibold text-center" placeholder="Nama aktivitas">
+            <input type="number" id="timerMinutesInput" value="25" min="1" max="240" class="w-1/3 px-3 py-2 rounded-xl text-xs bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700 font-bold text-center" placeholder="Menit">
           </div>
 
           <div id="timerDisplay" class="text-6xl sm:text-7xl font-mono font-extrabold tracking-tight text-slate-900 dark:text-white my-6">25:00</div>
 
           <div class="flex justify-center gap-3">
-            <button id="timerStartBtn" onclick="startOrResumeTimer()" class="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold flex items-center gap-2 shadow-md">
+            <button id="timerStartBtn" onclick="startOrResumeTimer()" class="px-6 py-3 rounded-2xl bg-[#AFC9DC] hover:bg-[#9BB9D0] text-slate-900 text-sm font-bold flex items-center gap-2 shadow-md">
               <i data-lucide="play" class="w-4 h-4"></i> Mulai
             </button>
             <button id="timerPauseBtn" onclick="pauseTimer()" class="hidden px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold flex items-center gap-2 shadow-md">
               <i data-lucide="pause" class="w-4 h-4"></i> Jeda
             </button>
-            <button onclick="resetTimer()" class="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold flex items-center gap-2">
+            <button onclick="resetTimer()" class="px-5 py-3 rounded-2xl bg-[#F2F4F6] dark:bg-slate-800 hover:bg-[#AFC9DC]/40 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold flex items-center gap-2">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
             </button>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <h3 class="font-bold text-sm mb-3">Riwayat Sesi Timer</h3>
           <div id="timerHistoryList" class="space-y-2"></div>
         </div>
@@ -485,21 +568,21 @@
           <h2 class="text-xl font-extrabold">Target & Progress</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">Pantau pencapaian keuangan, gym, belajar, freelance & kebiasaan.</p>
         </div>
-        <button onclick="openGoalModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <button onclick="openGoalModal()" class="px-4 py-2.5 rounded-xl bg-[#AFC9DC] hover:bg-[#9BB9D0] text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-sm">
           <i data-lucide="plus" class="w-4 h-4"></i> Target
         </button>
       </div>
 
       <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center">
-          <div id="goalCountAll" class="text-xl font-extrabold text-brand-600">0</div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800 text-center">
+          <div id="goalCountAll" class="text-xl font-extrabold text-slate-800 dark:text-slate-100">0</div>
           <div class="text-[11px] text-slate-500 font-medium">Total Target</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800 text-center">
           <div id="goalCountDone" class="text-xl font-extrabold text-emerald-600">0</div>
           <div class="text-[11px] text-slate-500 font-medium">Tercapai</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800 text-center">
           <div id="goalCountLate" class="text-xl font-extrabold text-rose-600">0</div>
           <div class="text-[11px] text-slate-500 font-medium">Terlambat</div>
         </div>
@@ -516,43 +599,43 @@
           <p class="text-xs text-slate-500 dark:text-slate-400">Evaluasi performa dirimu dan kelola notifikasi pengingat.</p>
         </div>
         <div class="flex gap-2">
-          <select id="reportPeriod" onchange="renderReports()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <select id="reportPeriod" onchange="renderReports()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-[#AFC9DC]/60 dark:border-slate-800">
             <option value="daily">Laporan Harian</option>
             <option value="weekly">Laporan Mingguan</option>
             <option value="monthly" selected>Laporan Bulanan</option>
             <option value="yearly">Laporan Tahunan</option>
           </select>
-          <button onclick="exportReportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+          <button onclick="exportReportCSV()" class="px-3.5 py-2 rounded-xl bg-[#AFC9DC] hover:bg-[#9BB9D0] text-slate-900 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i> CSV
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800">
           <div class="text-[11px] text-slate-500 font-medium">Pemasukan</div>
           <div id="repIncome" class="text-base font-extrabold text-emerald-600 mt-1">Rp 0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800">
           <div class="text-[11px] text-slate-500 font-medium">Pengeluaran</div>
           <div id="repExpense" class="text-base font-extrabold text-rose-600 mt-1">Rp 0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800">
           <div class="text-[11px] text-slate-500 font-medium">Tugas Selesai</div>
-          <div id="repTasks" class="text-base font-extrabold text-brand-600 mt-1">0 / 0</div>
+          <div id="repTasks" class="text-base font-extrabold text-slate-800 dark:text-slate-200 mt-1">0 / 0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800">
           <div class="text-[11px] text-slate-500 font-medium">Durasi Fokus</div>
-          <div id="repTimer" class="text-base font-extrabold text-indigo-600 mt-1">0 mnt</div>
+          <div id="repTimer" class="text-base font-extrabold text-slate-800 dark:text-slate-200 mt-1">0 mnt</div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i> Pusat Pengingat</h3>
+          <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-[#AFC9DC]"></i> Pusat Pengingat</h3>
           <div class="flex gap-2">
-            <button onclick="requestNotifPermission()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Izin Notifikasi</button>
-            <button onclick="openReminderModal()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Pengingat</button>
+            <button onclick="requestNotifPermission()" class="px-3 py-1.5 rounded-xl bg-[#F2F4F6] dark:bg-slate-800 text-xs font-semibold">Izin Notifikasi</button>
+            <button onclick="openReminderModal()" class="px-3 py-1.5 rounded-xl bg-[#AFC9DC] text-slate-900 text-xs font-bold">+ Pengingat</button>
           </div>
         </div>
         <div id="reminderList" class="space-y-2.5"></div>
@@ -562,7 +645,7 @@
     <!-- BRANDING FOOTER SIFA -->
     <footer class="mt-10 pt-6 pb-8 text-center">
       <div class="inline-flex flex-col items-center gap-1">
-        <span class="text-xs font-extrabold tracking-[0.28em] text-slate-400 dark:text-slate-500 hover:tracking-[0.36em] transition-all duration-300">SIFA</span>
+        <span class="text-xs font-extrabold tracking-[0.28em] text-slate-500 hover:tracking-[0.36em] transition-all duration-300">SIFA</span>
         <span class="text-[10px] text-slate-400">SAKUDAY Personal Life Management</span>
       </div>
     </footer>
@@ -571,41 +654,41 @@
   <!-- FLOATING SIFA AI FINANCE ASSISTANT BUTTON (Gooey Effect) -->
   <div class="fixed bottom-24 right-4 z-40 gooey-wrap">
     <button onclick="toggleChatPanel()" title="SIFA AI Finance Assistant"
-      class="bubble-btn w-13 h-13 p-3.5 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-xl flex items-center justify-center border-2 border-white/60 dark:border-slate-800">
+      class="bubble-btn p-3.5 rounded-full bg-[#AFC9DC] text-slate-900 shadow-xl flex items-center justify-center border-2 border-[#F2F4F6] dark:border-slate-800">
       <i data-lucide="sparkles" class="w-6 h-6"></i>
     </button>
   </div>
 
   <!-- CHAT PANEL: SIFA AI FINANCE ASSISTANT -->
   <div id="sifaChatPanel" data-lenis-prevent
-    class="hidden fixed bottom-24 right-4 z-50 w-[92vw] max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden" style="height: 470px;">
-    <div class="bg-gradient-to-r from-brand-600 to-violet-600 text-white px-4 py-3 flex items-center justify-between">
+    class="hidden fixed bottom-24 right-4 z-50 w-[92vw] max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-[#AFC9DC] dark:border-slate-800 flex flex-col overflow-hidden" style="height: 470px;">
+    <div class="bg-[#AFC9DC] text-slate-900 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center"><i data-lucide="bot" class="w-4 h-4"></i></div>
+        <div class="w-8 h-8 rounded-xl bg-[#F2F4F6] flex items-center justify-center"><i data-lucide="bot" class="w-4 h-4 text-slate-800"></i></div>
         <div>
           <div class="text-xs font-extrabold leading-none">SIFA AI Finance</div>
-          <div class="text-[10px] text-indigo-100 mt-0.5">Asisten Pintar • Memori Aktif</div>
+          <div class="text-[10px] text-slate-700 mt-0.5">Asisten Pintar • Memori Aktif</div>
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button onclick="clearChat()" title="Hapus Riwayat Chat" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        <button onclick="toggleChatPanel()" title="Tutup" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button onclick="clearChat()" title="Hapus Riwayat Chat" class="p-1.5 rounded-lg hover:bg-white/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        <button onclick="toggleChatPanel()" title="Tutup" class="p-1.5 rounded-lg hover:bg-white/40"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
     </div>
 
-    <div id="sifaChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs bg-slate-50/70 dark:bg-slate-950/50" data-lenis-prevent></div>
+    <div id="sifaChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs bg-[#F2F4F6]/80 dark:bg-slate-950/50" data-lenis-prevent></div>
 
-    <div class="px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
-      <button onclick="sendQuickChat('Hari ini aku jajan apa aja?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Jajan hari ini</button>
-      <button onclick="sendQuickChat('Kemarin habis berapa?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Kemarin</button>
-      <button onclick="sendQuickChat('Uangku sisa berapa?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Sisa saldo</button>
-      <button onclick="sendQuickChat('Rekap bulan ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-brand-600 dark:text-brand-400 shrink-0">Bulan ini</button>
+    <div class="px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-[#F2F4F6] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <button onclick="sendQuickChat('Hari ini aku jajan apa aja?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#F2F4F6] text-slate-700 border border-[#AFC9DC] shrink-0">Jajan hari ini</button>
+      <button onclick="sendQuickChat('Kemarin habis berapa?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#F2F4F6] text-slate-700 border border-[#AFC9DC] shrink-0">Kemarin</button>
+      <button onclick="sendQuickChat('Uangku sisa berapa?')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#F2F4F6] text-slate-700 border border-[#AFC9DC] shrink-0">Sisa saldo</button>
+      <button onclick="sendQuickChat('Rekap bulan ini')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#F2F4F6] text-slate-700 border border-[#AFC9DC] shrink-0">Bulan ini</button>
     </div>
 
-    <form onsubmit="handleChatSubmit(event)" class="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2">
+    <form onsubmit="handleChatSubmit(event)" class="p-2.5 border-t border-[#AFC9DC]/40 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2">
       <input id="sifaChatInput" type="text" placeholder="Contoh: jajan cilok 10k, atau kemarin habis berapa?" autocomplete="off"
-        class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
-      <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
+        class="flex-1 px-3 py-2 rounded-xl text-xs bg-[#F2F4F6] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#AFC9DC]">
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#AFC9DC] text-slate-900 text-xs font-bold flex items-center justify-center">
         <i data-lucide="send" class="w-4 h-4"></i>
       </button>
     </form>
@@ -625,10 +708,10 @@
       </button>
 
       <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn -mt-7 flex flex-col items-center justify-center group transition">
-        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 via-indigo-600 to-violet-700 text-white flex items-center justify-center center-fab-shadow border-4 border-white dark:border-slate-900 group-hover:scale-105 transition">
+        <div class="w-14 h-14 rounded-full bg-[#AFC9DC] text-slate-900 flex items-center justify-center center-fab-shadow border-4 border-[#F2F4F6] dark:border-slate-900 group-hover:scale-105 transition">
           <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
         </div>
-        <span class="text-[10px] font-bold mt-1 text-brand-600 dark:text-brand-400">Hari Ini</span>
+        <span class="text-[10px] font-bold mt-1 text-slate-800 dark:text-slate-200">Hari Ini</span>
       </button>
 
       <button onclick="switchTab('goals')" id="nav-goals" class="nav-btn flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition">
@@ -645,10 +728,10 @@
 
   <!-- MODAL UNIVERSAL -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="modalBox" data-lenis-prevent class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+    <div id="modalBox" data-lenis-prevent class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-[#AFC9DC]/60 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modalTitle" class="text-base font-extrabold">Form</h3>
-        <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-[#F2F4F6] dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="modalBody"></div>
     </div>
@@ -667,23 +750,100 @@
       timerSessions: [],
       goals: [],
       reminders: [],
-      settings: { monthlyBudget: 3000000 }
+      settings: { monthlyBudget: 3000000, appPin: '1234' }
     };
 
     const isApiConfigured = SCRIPT_URL && SCRIPT_URL.startsWith('http') && !SCRIPT_URL.includes('TEMPEL');
     let walletChartInstance = null;
     let lenisInstance = null;
 
-    // ---------- STATE SIFA AI (MEMORI & KONTEKS PERMANEN) ----------
+    // ---------- STATE LOGIN 4 PIN ----------
+    let enteredPin = '';
+    let isPinVerifying = false;
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pinDotsWrap .pin-dot');
+      dots.forEach((d, idx) => {
+        if (idx < enteredPin.length) d.classList.add('filled');
+        else d.classList.remove('filled');
+      });
+    }
+
+    function pressPinDigit(digit) {
+      if (isPinVerifying || enteredPin.length >= 4) return;
+      enteredPin += digit;
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        verifyEnteredPin();
+      }
+    }
+
+    function backspacePinDigit() {
+      if (isPinVerifying || enteredPin.length === 0) return;
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+      document.getElementById('pinMessage').textContent = '';
+    }
+
+    function clearPinInput() {
+      if (isPinVerifying) return;
+      enteredPin = '';
+      updatePinDots();
+      document.getElementById('pinMessage').textContent = '';
+    }
+
+    async function verifyEnteredPin() {
+      isPinVerifying = true;
+      const msgEl = document.getElementById('pinMessage');
+      const wrapEl = document.getElementById('pinDotsWrap');
+      msgEl.className = 'text-xs font-bold min-h-[2.25rem] flex items-center justify-center px-2 mb-4 text-slate-600';
+      msgEl.textContent = 'Memeriksa PIN...';
+
+      let isValid = false;
+      if (isApiConfigured) {
+        const res = await apiCall('verifyPin', { pin: enteredPin }, 'POST');
+        if (res && res.status === 'success' && res.valid === true) {
+          isValid = true;
+        } else if (res && res.status === 'error') {
+          isValid = (enteredPin === String(state.settings.appPin || '1234'));
+        }
+      } else {
+        isValid = (enteredPin === String(state.settings.appPin || '1234'));
+      }
+
+      if (isValid) {
+        msgEl.className = 'text-xs font-bold min-h-[2.25rem] flex items-center justify-center px-2 mb-4 text-emerald-700';
+        msgEl.textContent = 'josjis banget mas sifa ganteng';
+        showToast('josjis banget mas sifa ganteng', 'success');
+        setTimeout(() => {
+          document.getElementById('pinLoginOverlay').classList.add('hide');
+          isPinVerifying = false;
+          if (isApiConfigured) syncAllData();
+        }, 700);
+      } else {
+        msgEl.className = 'text-xs font-bold min-h-[2.25rem] flex items-center justify-center px-2 mb-4 text-rose-600';
+        msgEl.textContent = 'lao siape mpruy,jangan coba coba ya,nanti sifa marah';
+        wrapEl.classList.remove('pin-shake');
+        void wrapEl.offsetWidth;
+        wrapEl.classList.add('pin-shake');
+        setTimeout(() => {
+          enteredPin = '';
+          updatePinDots();
+          isPinVerifying = false;
+        }, 450);
+      }
+    }
+
+    // ---------- STATE SIFA AI ----------
     const CHAT_STORAGE_KEY = 'sakuday_chat_history_v1';
     const CHAT_CTX_KEY = 'sakuday_chat_context_v1';
-    let chatHistory = []; // [{ id, role: 'user'|'bot', text, html, timestamp }]
+    let chatHistory = [];
     let chatContext = {
-      pendingTxs: null,          // transaksi menunggu konfirmasi
-      lastDraftTxs: [],          // transaksi terakhir yg disebut/disimpan di percakapan ini
-      lastPeriod: 'daily',       // periode terakhir yg dibahas
+      pendingTxs: null,
+      lastDraftTxs: [],
+      lastPeriod: 'daily',
       lastPeriodLabel: 'hari ini',
-      lastFilteredTxs: [],       // hasil rekap terakhir untuk pertanyaan lanjutan
+      lastFilteredTxs: [],
       lastExpenseTotal: 0,
       lastComparePrev: null
     };
@@ -745,9 +905,9 @@
       const container = document.getElementById('toastContainer');
       const div = document.createElement('div');
       const colors = {
-        success: 'bg-emerald-600 text-white',
+        success: 'bg-[#AFC9DC] text-slate-900 border border-[#F2F4F6]',
         error: 'bg-rose-600 text-white',
-        info: 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+        info: 'bg-slate-800 text-white dark:bg-[#F2F4F6] dark:text-slate-900'
       };
       div.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
       div.textContent = msg;
@@ -777,7 +937,7 @@
       openModal('Konfirmasi', `
         <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">${escapeHTML(message)}</p>
         <div class="flex gap-2 justify-end">
-          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Batal</button>
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#F2F4F6] dark:bg-slate-800 text-xs font-bold">Batal</button>
           <button id="btnConfirmOk" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Lanjutkan</button>
         </div>
       `);
@@ -857,13 +1017,13 @@
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.id === 'nav-dashboard') return;
-        btn.classList.remove('text-brand-600', 'dark:text-brand-400', 'bg-brand-50', 'dark:bg-brand-950/50');
+        btn.classList.remove('text-slate-900', 'dark:text-slate-100', 'bg-[#AFC9DC]/40');
         btn.classList.add('text-slate-500', 'dark:text-slate-400');
       });
       const activeBtn = document.getElementById(`nav-${tabName}`);
       if (activeBtn && tabName !== 'dashboard') {
         activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400');
-        activeBtn.classList.add('text-brand-600', 'dark:text-brand-400', 'bg-brand-50', 'dark:bg-brand-950/50');
+        activeBtn.classList.add('text-slate-900', 'dark:text-slate-100', 'bg-[#AFC9DC]/40');
         if (window.Motion && typeof window.Motion.animate === 'function') {
           window.Motion.animate(activeBtn, { scale: [0.92, 1] }, { duration: 0.22 });
         }
@@ -877,10 +1037,10 @@
     function switchSubTab(section, subId) {
       ['tab-sch', 'tab-todo', 'tab-timer'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
-        document.getElementById(`btn-${id}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0';
+        document.getElementById(`btn-${id}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-[#AFC9DC]/60 dark:border-slate-800 shrink-0';
       });
       document.getElementById(subId).classList.remove('hidden');
-      document.getElementById(`btn-${subId}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shrink-0';
+      document.getElementById(`btn-${subId}`).className = 'px-4 py-2 rounded-xl text-xs font-bold bg-[#AFC9DC] text-slate-900 shrink-0';
     }
 
     // ---------- LOCAL STORAGE & API ----------
@@ -932,7 +1092,6 @@
           state.reminders = (d.reminders || []).map(r => ({ ...r, active: r.active === true || String(r.active) === 'true' }));
           if (d.settings) state.settings = { ...state.settings, ...d.settings };
 
-          // Sinkronisasi riwayat chat dari Google Sheets jika tersedia & belum ada secara lokal
           if (Array.isArray(d.chatHistory) && d.chatHistory.length > 0 && chatHistory.length === 0) {
             chatHistory = d.chatHistory.map(m => ({
               id: m.id || genId('MSG'),
@@ -999,18 +1158,18 @@
 
       const todaySch = state.schedules.filter(s => s.date === today).slice(0, 4);
       document.getElementById('dashScheduleList').innerHTML = todaySch.length ? todaySch.map(s => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#F2F4F6] dark:bg-slate-800/60">
           <div>
             <div class="text-xs font-bold">${escapeHTML(s.title)}</div>
             <div class="text-[11px] text-slate-500">${escapeHTML(s.category)}</div>
           </div>
-          <span class="text-xs font-mono font-bold text-brand-600 dark:text-brand-400">${escapeHTML(s.startTime)} - ${escapeHTML(s.endTime)}</span>
+          <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">${escapeHTML(s.startTime)} - ${escapeHTML(s.endTime)}</span>
         </div>`).join('') : `<p class="text-xs text-slate-400 py-2">Belum ada jadwal untuk hari ini.</p>`;
 
       const pendingTasks = state.tasks.filter(t => !t.completed).slice(0, 4);
       document.getElementById('dashTaskList').innerHTML = pendingTasks.length ? pendingTasks.map(t => `
-        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-          <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-lg border-2 border-slate-300 dark:border-slate-600 hover:border-emerald-500 shrink-0"></button>
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#F2F4F6] dark:bg-slate-800/60">
+          <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-lg border-2 border-[#AFC9DC] hover:border-slate-700 shrink-0"></button>
           <div class="flex-1 min-w-0">
             <div class="text-xs font-semibold truncate">${escapeHTML(t.title)}</div>
             <div class="text-[10px] text-slate-400">Prioritas: ${escapeHTML(t.priority)} • ${escapeHTML(t.deadline || '-')}</div>
@@ -1021,16 +1180,16 @@
       document.getElementById('dashGoalList').innerHTML = activeGoals.length ? activeGoals.map(g => {
         const pct = Math.min(100, Math.round((Number(g.currentValue) / (Number(g.targetValue) || 1)) * 100));
         return `<div>
-          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${escapeHTML(g.title)}</span><span class="font-bold text-brand-600">${pct}%</span></div>
-          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div></div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-semibold">${escapeHTML(g.title)}</span><span class="font-bold text-slate-700 dark:text-slate-300">${pct}%</span></div>
+          <div class="w-full h-2 bg-[#F2F4F6] dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-[#AFC9DC] rounded-full" style="width:${pct}%"></div></div>
         </div>`;
       }).join('') : `<p class="text-xs text-slate-400 py-2">Belum ada target yang dibuat.</p>`;
 
       const activeRem = state.reminders.filter(r => r.active).slice(0, 3);
       document.getElementById('dashReminderList').innerHTML = activeRem.length ? activeRem.map(r => `
-        <div class="flex items-center justify-between text-xs bg-rose-50/60 dark:bg-rose-950/30 p-2.5 rounded-xl border border-rose-100 dark:border-rose-900/50">
+        <div class="flex items-center justify-between text-xs bg-[#F2F4F6] dark:bg-slate-800/60 p-2.5 rounded-xl border border-[#AFC9DC]/60">
           <span class="font-semibold">${escapeHTML(r.title)}</span>
-          <span class="font-mono font-bold text-rose-600 dark:text-rose-400">${escapeHTML(r.time)}</span>
+          <span class="font-mono font-bold text-slate-700 dark:text-slate-300">${escapeHTML(r.time)}</span>
         </div>`).join('') : `<p class="text-xs text-slate-400">Tidak ada pengingat aktif.</p>`;
 
       const minsToday = state.timerSessions.filter(s => s.date === today).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
@@ -1062,7 +1221,7 @@
       document.getElementById('budgetUsedLabel').textContent = `${formatRupiah(monthOut)} / ${formatRupiah(budget)}`;
       const bBar = document.getElementById('budgetBar');
       bBar.style.width = `${pctBudget}%`;
-      bBar.className = `h-full rounded-full transition-all duration-500 ${pctBudget >= 100 ? 'bg-rose-600' : pctBudget >= 80 ? 'bg-amber-500' : 'bg-brand-600'}`;
+      bBar.className = `h-full rounded-full transition-all duration-500 ${pctBudget >= 100 ? 'bg-rose-600' : pctBudget >= 80 ? 'bg-amber-500' : 'bg-[#AFC9DC]'}`;
 
       const alertBox = document.getElementById('budgetAlertBox');
       if (pctBudget >= 80) {
@@ -1100,13 +1259,13 @@
         const pct = Math.min(100, Math.round((Number(s.current) / (Number(s.target) || 1)) * 100));
         const isDone = Number(s.current) >= Number(s.target);
         const isLate = !isDone && s.deadline && s.deadline < getTodayISO();
-        return `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
+        return `<div class="p-4 rounded-2xl bg-[#F2F4F6] dark:bg-slate-800/60 border border-[#AFC9DC]/60 dark:border-slate-700">
           <div class="flex items-center justify-between mb-2">
             <div class="text-xs font-bold">${escapeHTML(s.name)}</div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-white text-slate-700 border border-[#AFC9DC]'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span>
           </div>
           <div class="text-[11px] text-slate-500 mb-2">${formatRupiah(s.current)} / ${formatRupiah(s.target)} (${pct}%)</div>
-          <div class="w-full h-2 bg-white dark:bg-slate-900 rounded-full overflow-hidden mb-3"><div class="h-full bg-pink-500 rounded-full" style="width:${pct}%"></div></div>
+          <div class="w-full h-2 bg-white dark:bg-slate-900 rounded-full overflow-hidden mb-3"><div class="h-full bg-[#AFC9DC] rounded-full" style="width:${pct}%"></div></div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] text-slate-400">Deadline: ${escapeHTML(s.deadline || '-')}</span>
             <div class="flex gap-1.5">
@@ -1147,7 +1306,7 @@
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { ticks: { color: isDark ? '#94a3b8' : '#64748b' }, grid: { color: isDark ? '#1e293b' : '#f1f5f9' } },
+            y: { ticks: { color: isDark ? '#94a3b8' : '#64748b' }, grid: { color: isDark ? '#1e293b' : '#F2F4F6' } },
             x: { ticks: { color: isDark ? '#e2e8f0' : '#334155', font: { weight: 'bold' } }, grid: { display: false } }
           }
         }
@@ -1157,11 +1316,11 @@
     function openTransactionModal(type) {
       openModal(type === 'income' ? 'Tambah Pemasukan' : 'Tambah Pengeluaran', `
         <form onsubmit="submitTransaction(event, '${type}')" class="space-y-3">
-          <div><label class="text-xs font-semibold">Nominal (Rp)</label><input type="number" name="amount" required min="1" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
-          <div><label class="text-xs font-semibold">Kategori</label><input type="text" name="category" required placeholder="${type === 'income' ? 'Gaji, Freelance, Bonus' : 'Makan, Transport, Tagihan'}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
-          <div><label class="text-xs font-semibold">Catatan</label><input type="text" name="note" placeholder="Deskripsi singkat" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
-          <div><label class="text-xs font-semibold">Tanggal</label><input type="date" name="date" required value="${getTodayISO()}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Transaksi</button>
+          <div><label class="text-xs font-semibold">Nominal (Rp)</label><input type="number" name="amount" required min="1" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700"></div>
+          <div><label class="text-xs font-semibold">Kategori</label><input type="text" name="category" required placeholder="${type === 'income' ? 'Gaji, Freelance, Bonus' : 'Makan, Transport, Tagihan'}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700"></div>
+          <div><label class="text-xs font-semibold">Catatan</label><input type="text" name="note" placeholder="Deskripsi singkat" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700"></div>
+          <div><label class="text-xs font-semibold">Tanggal</label><input type="date" name="date" required value="${getTodayISO()}" class="w-full mt-1 px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700"></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Simpan Transaksi</button>
         </form>`);
     }
 
@@ -1194,10 +1353,10 @@
     function openSavingModal() {
       openModal('Buat Target Menabung', `
         <form onsubmit="submitSaving(event)" class="space-y-3">
-          <input type="text" name="name" required placeholder="Nama Target" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="number" name="target" required min="1" placeholder="Nominal Tujuan (Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="date" name="deadline" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Target</button>
+          <input type="text" name="name" required placeholder="Nama Target" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <input type="number" name="target" required min="1" placeholder="Nominal Tujuan (Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <input type="date" name="deadline" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Simpan Target</button>
         </form>`);
     }
 
@@ -1216,8 +1375,8 @@
       openModal(mode === 'add' ? 'Tambah Dana Tabungan' : 'Tarik Dana Tabungan', `
         <form onsubmit="submitAdjustSaving(event, '${id}', '${mode}')" class="space-y-3">
           <p class="text-xs text-slate-500">Target: <b>${escapeHTML(s.name)}</b> (Saat ini: ${formatRupiah(s.current)})</p>
-          <input type="number" name="amount" required min="1" placeholder="Nominal (Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Konfirmasi</button>
+          <input type="number" name="amount" required min="1" placeholder="Nominal (Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Konfirmasi</button>
         </form>`);
     }
 
@@ -1243,26 +1402,26 @@
     function renderSchedules() {
       const sorted = [...state.schedules].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
       document.getElementById('scheduleList').innerHTML = sorted.length ? sorted.map(s => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-[#AFC9DC]/50 dark:border-slate-800 flex items-center justify-between gap-3">
           <div>
             <div class="text-xs font-bold">${escapeHTML(s.title)}</div>
             <div class="text-[11px] text-slate-500">${escapeHTML(s.category)} • ${escapeHTML(s.date)} • ${escapeHTML(s.startTime)} - ${escapeHTML(s.endTime)}</div>
           </div>
           <button onclick="deleteSchedule('${s.id}')" class="p-2 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">Belum ada jadwal kegiatan.</p>`;
+        </div>`).join('') : `<p class="text-xs text-slate-400 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800">Belum ada jadwal kegiatan.</p>`;
     }
 
     function openScheduleModal() {
       openModal('Tambah Jadwal Kegiatan', `
         <form onsubmit="submitSchedule(event)" class="space-y-3">
-          <input type="text" name="title" required placeholder="Nama kegiatan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="text" name="category" required placeholder="Kategori (Belajar, Gym, Kerja)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="date" name="date" required value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="text" name="title" required placeholder="Nama kegiatan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <input type="text" name="category" required placeholder="Kategori (Belajar, Gym, Kerja)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <input type="date" name="date" required value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px]">Mulai</label><input type="time" name="startTime" required value="08:00" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
-            <div><label class="text-[11px]">Selesai</label><input type="time" name="endTime" required value="09:00" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
+            <div><label class="text-[11px]">Mulai</label><input type="time" name="startTime" required value="08:00" class="w-full px-3 py-2 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700"></div>
+            <div><label class="text-[11px]">Selesai</label><input type="time" name="endTime" required value="09:00" class="w-full px-3 py-2 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700"></div>
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Jadwal</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Simpan Jadwal</button>
         </form>`);
     }
 
@@ -1293,9 +1452,9 @@
 
       const filtered = state.tasks.filter(t => (sFilter === 'ALL' || (sFilter === 'DONE' ? t.completed : !t.completed)) && (pFilter === 'ALL' || t.priority === pFilter));
       document.getElementById('todoList').innerHTML = filtered.length ? filtered.map(t => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-[#AFC9DC]/50 dark:border-slate-800 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'}">
+            <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-[#AFC9DC]'}">
               ${t.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
             </button>
             <div class="min-w-0">
@@ -1310,14 +1469,14 @@
     function openTodoModal() {
       openModal('Tambah Tugas Baru', `
         <form onsubmit="submitTodo(event)" class="space-y-3">
-          <input type="text" name="title" required placeholder="Nama tugas" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <select name="priority" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="text" name="title" required placeholder="Nama tugas" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <select name="priority" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
             <option value="Tinggi">Prioritas Tinggi</option>
             <option value="Sedang" selected>Prioritas Sedang</option>
             <option value="Rendah">Prioritas Rendah</option>
           </select>
-          <input type="date" name="deadline" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Tugas</button>
+          <input type="date" name="deadline" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Simpan Tugas</button>
         </form>`);
     }
 
@@ -1419,7 +1578,7 @@
 
     function renderTimerHistory() {
       document.getElementById('timerHistoryList').innerHTML = state.timerSessions.length ? state.timerSessions.slice(0, 10).map(s => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F2F4F6] dark:bg-slate-800/60 text-xs">
           <span class="font-bold">${escapeHTML(s.activity)}</span>
           <span class="text-slate-500">${s.minutes} mnt • ${escapeHTML(s.date)}</span>
         </div>`).join('') : `<p class="text-xs text-slate-400">Belum ada riwayat sesi timer.</p>`;
@@ -1437,22 +1596,22 @@
         const isLate = !isDone && g.deadline && g.deadline < today;
         if (isDone) done++;
         if (isLate) late++;
-        return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-[#AFC9DC]/50 dark:border-slate-800 shadow-sm">
           <div class="flex items-start justify-between gap-2 mb-2">
-            <div><span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">${escapeHTML(g.category)}</span><h4 class="text-sm font-extrabold mt-0.5">${escapeHTML(g.title)}</h4></div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span>
+            <div><span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${escapeHTML(g.category)}</span><h4 class="text-sm font-extrabold mt-0.5">${escapeHTML(g.title)}</h4></div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-700' : isLate ? 'bg-rose-100 text-rose-700' : 'bg-[#F2F4F6] text-slate-700 border border-[#AFC9DC]'}">${isDone ? 'Tercapai' : isLate ? 'Terlambat' : 'Berjalan'}</span>
           </div>
           <div class="text-xs text-slate-500 mb-2">${cur} / ${tgt} ${escapeHTML(g.unit || '')} (${pct}%)</div>
-          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3"><div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-brand-600'} rounded-full" style="width:${pct}%"></div></div>
+          <div class="w-full h-2.5 bg-[#F2F4F6] dark:bg-slate-800 rounded-full overflow-hidden mb-3"><div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-[#AFC9DC]'} rounded-full" style="width:${pct}%"></div></div>
           <div class="flex items-center justify-between">
             <span class="text-[10px] text-slate-400">Deadline: ${escapeHTML(g.deadline || '-')}</span>
             <div class="flex gap-1.5">
-              <button onclick="openUpdateGoalModal('${g.id}')" class="px-3 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold">Update</button>
+              <button onclick="openUpdateGoalModal('${g.id}')" class="px-3 py-1 rounded-lg bg-[#AFC9DC] text-slate-900 text-[11px] font-bold">Update</button>
               <button onclick="deleteGoal('${g.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
         </div>`;
-      }).join('') : `<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">Belum ada target pribadi.</p>`;
+      }).join('') : `<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white dark:bg-slate-900 rounded-2xl border border-[#AFC9DC]/50 dark:border-slate-800">Belum ada target pribadi.</p>`;
       document.getElementById('goalCountAll').textContent = state.goals.length;
       document.getElementById('goalCountDone').textContent = done;
       document.getElementById('goalCountLate').textContent = late;
@@ -1461,8 +1620,8 @@
     function openGoalModal() {
       openModal('Tambah Target Baru', `
         <form onsubmit="submitGoal(event)" class="space-y-3">
-          <input type="text" name="title" required placeholder="Nama target" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <select name="category" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="text" name="title" required placeholder="Nama target" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <select name="category" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
             <option value="Keuangan">Keuangan</option>
             <option value="Gym & Kebugaran">Gym & Kebugaran</option>
             <option value="Sekolah & Belajar">Sekolah & Belajar</option>
@@ -1470,11 +1629,11 @@
             <option value="Kebiasaan Pribadi">Kebiasaan Pribadi</option>
           </select>
           <div class="grid grid-cols-2 gap-2">
-            <input type="number" name="targetValue" required min="1" placeholder="Nilai Tujuan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <input type="text" name="unit" required placeholder="Satuan (jam/kg/Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <input type="number" name="targetValue" required min="1" placeholder="Nilai Tujuan" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+            <input type="text" name="unit" required placeholder="Satuan (jam/kg/Rp)" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
           </div>
-          <input type="date" name="deadline" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Target</button>
+          <input type="date" name="deadline" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Simpan Target</button>
         </form>`);
     }
 
@@ -1493,8 +1652,8 @@
       openModal('Update Progress Target', `
         <form onsubmit="submitUpdateGoal(event, '${id}')" class="space-y-3">
           <p class="text-xs text-slate-500"><b>${escapeHTML(g.title)}</b> (Target: ${g.targetValue} ${escapeHTML(g.unit)})</p>
-          <input type="number" name="currentValue" required min="0" value="${g.currentValue}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Progress</button>
+          <input type="number" name="currentValue" required min="0" value="${g.currentValue}" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Simpan Progress</button>
         </form>`);
     }
 
@@ -1554,7 +1713,7 @@
 
     function renderReminders() {
       document.getElementById('reminderList').innerHTML = state.reminders.length ? state.reminders.map(r => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#F2F4F6] dark:bg-slate-800/60">
           <div>
             <div class="text-xs font-bold">${escapeHTML(r.title)}</div>
             <div class="text-[11px] text-slate-500">${escapeHTML(r.time)} • ${escapeHTML(r.repeat || 'Harian')}</div>
@@ -1569,13 +1728,13 @@
     function openReminderModal() {
       openModal('Tambah Pengingat', `
         <form onsubmit="submitReminder(event)" class="space-y-3">
-          <input type="text" name="title" required placeholder="Judul pengingat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <input type="time" name="time" required value="07:00" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <select name="repeat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="text" name="title" required placeholder="Judul pengingat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <input type="time" name="time" required value="07:00" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
+          <select name="repeat" class="w-full px-3 py-2.5 rounded-xl text-sm bg-[#F2F4F6] dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700">
             <option value="Harian">Setiap Hari</option>
             <option value="Sekali">Sekali Saja</option>
           </select>
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 text-white text-sm font-bold">Simpan Pengingat</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#AFC9DC] text-slate-900 text-sm font-bold">Simpan Pengingat</button>
         </form>`);
     }
 
@@ -1641,9 +1800,9 @@
         div.className = m.role === 'user' ? 'flex justify-end' : 'flex justify-start';
         const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).replace('.', ':') : '';
         if (m.role === 'user') {
-          div.innerHTML = `<div class="max-w-[82%]"><div class="bg-brand-600 text-white px-3 py-2 rounded-2xl rounded-tr-sm shadow-sm">${escapeHTML(m.text)}</div><div class="text-[9px] text-slate-400 text-right mt-0.5">${timeStr}</div></div>`;
+          div.innerHTML = `<div class="max-w-[82%]"><div class="bg-[#AFC9DC] text-slate-900 font-medium px-3 py-2 rounded-2xl rounded-tr-sm shadow-sm">${escapeHTML(m.text)}</div><div class="text-[9px] text-slate-400 text-right mt-0.5">${timeStr}</div></div>`;
         } else {
-          div.innerHTML = `<div class="max-w-[88%]"><div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">${m.html || escapeHTML(m.text)}</div><div class="text-[9px] text-slate-400 mt-0.5">${timeStr}</div></div>`;
+          div.innerHTML = `<div class="max-w-[88%]"><div class="bg-white dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">${m.html || escapeHTML(m.text)}</div><div class="text-[9px] text-slate-400 mt-0.5">${timeStr}</div></div>`;
         }
         box.appendChild(div);
       });
@@ -1692,7 +1851,7 @@
         const box = document.getElementById('sifaChatMessages');
         const div = document.createElement('div');
         div.className = 'flex justify-start';
-        div.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm max-w-[88%] shadow-sm leading-relaxed">${html}</div>`;
+        div.innerHTML = `<div class="bg-white dark:bg-slate-800 border border-[#AFC9DC]/60 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-2xl rounded-tl-sm max-w-[88%] shadow-sm leading-relaxed">${html}</div>`;
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
       }
@@ -1703,7 +1862,6 @@
       handleChatSubmit({ preventDefault: () => {} });
     }
 
-    // Konversi kata angka bahasa Indonesia -> angka (misal: "sepuluh ribu" -> "10 ribu")
     function normalizeWordNumbers(text) {
       let s = text.toLowerCase();
       const map = {
@@ -1762,7 +1920,6 @@
       const today = getTodayISO();
       const monthNames = { januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06', juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12' };
 
-      // Tanggal spesifik misal "15 desember"
       const mDate = lower.match(/\b(\d{1,2})\s+(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b/);
       if (mDate) {
         const day = String(mDate[1]).padStart(2, '0');
@@ -1823,7 +1980,6 @@
       const expList = filtered.filter(t => t.type === 'expense');
       const exp = expList.reduce((a, b) => a + Number(b.amount || 0), 0);
 
-      // Simpan konteks untuk pertanyaan lanjutan
       chatContext.lastPeriod = periodObj.key;
       chatContext.lastPeriodLabel = periodObj.label;
       chatContext.lastFilteredTxs = filtered;
@@ -1856,7 +2012,6 @@
 
       const lower = text.toLowerCase();
 
-      // 1. Konfirmasi simpan transaksi yang menunggu
       if (chatContext.pendingTxs && /^(ya|iya|simpan|ok|oke|boleh|gas|lanjut|save|yes)$/.test(lower)) {
         const toSave = [...chatContext.pendingTxs];
         chatContext.pendingTxs = null;
@@ -1877,7 +2032,6 @@
         return;
       }
 
-      // 2. Pertanyaan lanjutan: "totalnya berapa?" / "yang paling mahal apa?" / "bandingkan"
       if (/(totalnya berapa|berapa totalnya|jadi berapa)/.test(lower) && (chatContext.pendingTxs || chatContext.lastDraftTxs.length)) {
         const list = chatContext.pendingTxs || chatContext.lastDraftTxs;
         const tot = list.reduce((a, b) => a + Number(b.amount || 0), 0);
@@ -1905,7 +2059,6 @@
         return;
       }
 
-      // 3. Pertanyaan Saldo
       if (/(sisa berapa|saldo|punya uang berapa|uangku sekarang|bokek)/.test(lower) && !/(beli|jajan|dapat|dapet|dikasih|gajian)/.test(lower)) {
         const bal = getBalanceNow();
         const mood = bal <= 20000 ? 'Wah agak bokek nih, yuk irit dulu! 😅' : 'Kondisi saldo masih aman terkendali 👍';
@@ -1913,7 +2066,6 @@
         return;
       }
 
-      // 4. Transaksi Non-Pengeluaran / Rencana / Ditraktir / Transfer Internal
       if (/(ditraktir|traktiran dari)/.test(lower)) {
         addBotMsg('Asyik ditraktir! Karena bukan uangmu yang keluar, ini <b>tidak aku catat sebagai pengeluaran</b> ya 😄');
         return;
@@ -1946,14 +2098,12 @@
         return;
       }
 
-      // 5. Rekap Keuangan Bahasa Bebas
       if (/(rekap|laporan|berapa|habis|apa aja|beli apa|jajan apa|pengeluaran|pemasukan|kalau kemarin|boncos)/.test(lower) && parseNominalIndo(text) === 0) {
         const periodObj = parseRequestedPeriod(lower);
         addBotMsg(buildRecapMessage(periodObj));
         return;
       }
 
-      // 6. Deteksi Transaksi (Pemasukan / Pengeluaran) + Gen Z Keywords
       const isGlobalIncome = /(dapat|dapet|dikasih|terima|gaji|gajian|masuk|bonus|cuan|jualan|uang saku|hadiah)/.test(lower);
       const segments = text.split(/\b(?:dan|terus|lalu|sama|trus|,)\b/i).map(s => s.trim()).filter(Boolean);
       const found = [];
@@ -2014,8 +2164,6 @@
         const s = document.getElementById('splashScreen');
         if (s) s.classList.add('hide');
       }, 450);
-
-      if (isApiConfigured) syncAllData();
     });
   </script>
 </body>
